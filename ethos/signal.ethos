@@ -1,0 +1,30 @@
+Signal
+[ nexus_exchange:[ LaneFailure ] ]
+[ Communicate.Communication ]
+[ Communicated.EventId
+  CommunicateRefused.Refusal ]
+[ Role.String
+  Domain.String
+  Aspect.String
+  Topic.String
+  Model.String
+  Target.[ Faculty.{ Role Domain }
+           Address.{ Aspect Topic Model } ]   ; the thread his words go back to, as Flow names it
+  Subject.String                              ; what the thing communicated is about
+  Text.String
+  Communication.{ Target Subject Text }       ; one thing communicated, one Matrix thread
+  EventId.String                              ; the homeserver's name for a post
+  Diagnostic.String
+  HttpStatus.Integer
+  ErrorCode.String
+  Failure.[ Unread.Diagnostic                 ; the secret could not be read where it is kept
+            Unreached.Diagnostic              ; the homeserver could not be reached
+            Refused.{ HttpStatus ErrorCode }  ; the homeserver answered with an error
+            Unintelligible.Diagnostic ]       ; the homeserver answered what could not be read
+  Refusal.[ Unconfigured
+            Unchosen.Target                   ; the configured choosing lets this thread not through
+            Unsigned.Failure
+            Unopened.Failure
+            Unposted.Failure
+            LaneFailed.LaneFailure
+            Unrecorded.Diagnostic ] ]

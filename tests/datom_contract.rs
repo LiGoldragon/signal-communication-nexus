@@ -1,0 +1,101 @@
+//! The ordinary contract written as Datom text and read back, through its public API.
+#![cfg(feature = "datom")]
+
+use datom_codec::{Actualizing, Budget, Composing, Datomizable, Potential};
+use protos::{Protosizable, ReaderBudget, Textualizable};
+use signal_communication_nexus::{
+    Address_Data, Aspect, Communication, Diagnostic, Domain, ErrorCode, EventId, Faculty_Data,
+    Failure, HttpStatus, Input, Model, Output, Refusal, Refused_Data, Role, Subject, Target, Text,
+    Topic,
+};
+
+fn text<T: Datomizable>(value: &T) -> String {
+    value.datomize(Vec::new()).protosize().textualize()
+}
+
+fn read<T: Composing>(text: &str) -> T {
+    let mut budget = Budget {
+        remaining: 4096,
+        reader: ReaderBudget::try_from(4096usize).unwrap(),
+        depth: 0,
+        maximum_depth: 64,
+    };
+    Potential::<T>::from(text)
+        .actualize(&mut budget)
+        .expect("read the datom text")
+}
+
+/// The text reads to the value, and the value prints as the canonical text,
+/// which reads to the same value.
+fn assert_canonical<T: Composing + Datomizable + PartialEq + std::fmt::Debug>(
+    source: &str,
+    canonical: &str,
+    expected: &T,
+) {
+    assert_eq!(&read::<T>(source), expected);
+    assert_eq!(text(expected), canonical);
+    assert_eq!(&read::<T>(canonical), expected);
+}
+
+fn assert_round_trip<T: Composing + Datomizable + PartialEq + std::fmt::Debug>(
+    source: &str,
+    expected: &T,
+) {
+    assert_canonical(source, source, expected);
+}
+
+#[test]
+fn communicate_round_trips_through_text() {
+    assert_canonical(
+        "Communicate.{ Address.{ Mind communication Opus } «The reset rule» «Reset.2 is published; it holds one question for you.» }",
+        "Communicate.{ Address.{ Mind communication Opus }\n              «The reset rule»\n              «Reset.2 is published; it holds one question for you.» }",
+        &Input::Communicate(Communication {
+            target: Target::Address(Address_Data {
+                aspect: Aspect("Mind".into()),
+                topic: Topic("communication".into()),
+                model: Model("Opus".into()),
+            }),
+            subject: Subject("The reset rule".into()),
+            text: Text("Reset.2 is published; it holds one question for you.".into()),
+        }),
+    );
+}
+
+#[test]
+fn communicated_round_trips_through_text() {
+    assert_canonical(
+        "Communicated.«$Yb8cR:example.org»",
+        "Communicated.$Yb8cR:example.org",
+        &Output::Communicated(EventId("$Yb8cR:example.org".into())),
+    );
+}
+
+#[test]
+fn unchosen_faculty_round_trips_through_text() {
+    assert_round_trip(
+        "CommunicateRefused.Unchosen.Faculty.{ Direction Code }",
+        &Output::CommunicateRefused(Refusal::Unchosen(Target::Faculty(Faculty_Data {
+            role: Role("Direction".into()),
+            domain: Domain("Code".into()),
+        }))),
+    );
+}
+
+#[test]
+fn unposted_refused_round_trips_through_text() {
+    assert_round_trip(
+        "CommunicateRefused.Unposted.Refused.{ 429 M_LIMIT_EXCEEDED }",
+        &Output::CommunicateRefused(Refusal::Unposted(Failure::Refused(Refused_Data {
+            http_status: HttpStatus(429),
+            error_code: ErrorCode("M_LIMIT_EXCEEDED".into()),
+        }))),
+    );
+}
+
+#[test]
+fn diagnostic_refusal_round_trips_through_text() {
+    assert_round_trip(
+        "CommunicateRefused.Unrecorded.«disk full»",
+        &Output::CommunicateRefused(Refusal::Unrecorded(Diagnostic("disk full".into()))),
+    );
+}
