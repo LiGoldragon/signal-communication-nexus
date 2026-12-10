@@ -6,19 +6,19 @@ Every type is generated from `ethos/signal.ethos` by Ethos Zero 32.2.2 into `src
 
 ## Inputs
 
-`Communicate.Communication`, `Communication.{ Target Subject Text }`: the target is the thread his words go back to, `Faculty.{ Role Domain }` or the flow `Address.{ Aspect Topic Model }` as Flow names it; the subject is what the thing communicated is about.
+`Communicate.Communication`, `Communication.{ Faculty Subject Text }`: the faculty is the thread his words go back to, `Faculty.{ Role Domain }` as Flow names a faculty, the faculty name alone; the subject is what the thing communicated is about.
 
 ```datom
-Communicate.{ Address.{ Mind communication Opus } «The reset rule» «Reset.2 is published; it holds one question for you.» }
+Communicate.{ { Code Communication } «The reset rule» «Reset.2 is published; it holds one question for you.» }
 ```
 
 ## Outputs
 
-`Communicated.EventId` is the homeserver's name for the post. `CommunicateRefused.Refusal`, with `Refusal.[ Unconfigured Unchosen.Target Unsigned.Failure Unopened.Failure Unposted.Failure LaneFailed.LaneFailure Unrecorded.Diagnostic ]` and `Failure.[ Unread.Diagnostic Unreached.Diagnostic Refused.{ HttpStatus ErrorCode } Unintelligible.Diagnostic ]`. `LaneFailure` is imported from `nexus-exchange`.
+`Communicated.EventId` is the homeserver's name for the post. `CommunicateRefused.Refusal`, with `Refusal.[ Unconfigured Unchosen.Faculty Unsigned.Failure Unopened.Failure Unposted.Failure LaneFailed.LaneFailure Unrecorded.Diagnostic ]` and `Failure.[ Unread.Diagnostic Unreached.Diagnostic Refused.{ HttpStatus ErrorCode } Unintelligible.Diagnostic ]`. `LaneFailure` is imported from `nexus-exchange`.
 
 ```datom
 Communicated.$Yb8cR:example.org
-CommunicateRefused.Unchosen.Faculty.{ Direction Code }
+CommunicateRefused.Unchosen.{ Direction System }
 CommunicateRefused.Unposted.Refused.{ 429 M_LIMIT_EXCEEDED }
 ```
 

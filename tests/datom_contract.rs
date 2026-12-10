@@ -4,9 +4,8 @@
 use datom_codec::{Actualizing, Budget, Composing, Datomizable, Potential};
 use protos::{Protosizable, ReaderBudget, Textualizable};
 use signal_communication_nexus::{
-    Address_Data, Aspect, Communication, Diagnostic, Domain, ErrorCode, EventId, Faculty_Data,
-    Failure, HttpStatus, Input, Model, Output, Refusal, Refused_Data, Role, Subject, Target, Text,
-    Topic,
+    Communication, Diagnostic, Domain, ErrorCode, EventId, Faculty, Failure, HttpStatus, Input,
+    Output, Refusal, Refused_Data, Role, Subject, Text,
 };
 
 fn text<T: Datomizable>(value: &T) -> String {
@@ -47,14 +46,13 @@ fn assert_round_trip<T: Composing + Datomizable + PartialEq + std::fmt::Debug>(
 #[test]
 fn communicate_round_trips_through_text() {
     assert_canonical(
-        "Communicate.{ Address.{ Mind communication Opus } «The reset rule» «Reset.2 is published; it holds one question for you.» }",
-        "Communicate.{ Address.{ Mind communication Opus }\n              «The reset rule»\n              «Reset.2 is published; it holds one question for you.» }",
+        "Communicate.{ { Code Communication } «The reset rule» «Reset.2 is published; it holds one question for you.» }",
+        "Communicate.{ { Code Communication }\n              «The reset rule»\n              «Reset.2 is published; it holds one question for you.» }",
         &Input::Communicate(Communication {
-            target: Target::Address(Address_Data {
-                aspect: Aspect("Mind".into()),
-                topic: Topic("communication".into()),
-                model: Model("Opus".into()),
-            }),
+            faculty: Faculty {
+                role: Role("Code".into()),
+                domain: Domain("Communication".into()),
+            },
             subject: Subject("The reset rule".into()),
             text: Text("Reset.2 is published; it holds one question for you.".into()),
         }),
@@ -73,11 +71,11 @@ fn communicated_round_trips_through_text() {
 #[test]
 fn unchosen_faculty_round_trips_through_text() {
     assert_round_trip(
-        "CommunicateRefused.Unchosen.Faculty.{ Direction Code }",
-        &Output::CommunicateRefused(Refusal::Unchosen(Target::Faculty(Faculty_Data {
+        "CommunicateRefused.Unchosen.{ Direction System }",
+        &Output::CommunicateRefused(Refusal::Unchosen(Faculty {
             role: Role("Direction".into()),
-            domain: Domain("Code".into()),
-        }))),
+            domain: Domain("System".into()),
+        })),
     );
 }
 

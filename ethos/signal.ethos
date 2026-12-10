@@ -5,14 +5,10 @@ Signal
   CommunicateRefused.Refusal ]
 [ Role.String
   Domain.String
-  Aspect.String
-  Topic.String
-  Model.String
-  Target.[ Faculty.{ Role Domain }
-           Address.{ Aspect Topic Model } ]   ; the thread his words go back to, as Flow names it
+  Faculty.{ Role Domain }                     ; the faculty his words go back to, by its name in Flow
   Subject.String                              ; what the thing communicated is about
   Text.String
-  Communication.{ Target Subject Text }       ; one thing communicated, one Matrix thread
+  Communication.{ Faculty Subject Text }      ; one thing communicated, one Matrix thread
   EventId.String                              ; the homeserver's name for a post
   Diagnostic.String
   HttpStatus.Integer
@@ -22,7 +18,7 @@ Signal
             Refused.{ HttpStatus ErrorCode }  ; the homeserver answered with an error
             Unintelligible.Diagnostic ]       ; the homeserver answered what could not be read
   Refusal.[ Unconfigured
-            Unchosen.Target                   ; the configured choosing lets this thread not through
+            Unchosen.Faculty                  ; the configured choosing lets this faculty not through
             Unsigned.Failure
             Unopened.Failure
             Unposted.Failure

@@ -1,5 +1,5 @@
 //! The Communication Nexus's ordinary vocabulary: one thing communicated, a
-//! target, a subject and a text, which the Nexus posts as one Matrix thread to
+//! faculty, a subject and a text, which the Nexus posts as one Matrix thread to
 //! the living, answered by the homeserver's name for the post or by the
 //! refusal naming the step that failed.
 
