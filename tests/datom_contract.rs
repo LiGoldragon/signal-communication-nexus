@@ -97,3 +97,13 @@ fn diagnostic_refusal_round_trips_through_text() {
         &Output::CommunicateRefused(Refusal::Unrecorded(Diagnostic("disk full".into()))),
     );
 }
+
+#[test]
+fn undrawn_refusal_round_trips_through_text() {
+    assert_round_trip(
+        "CommunicateRefused.Undrawn.Unrendered.«the chart did not parse»",
+        &Output::CommunicateRefused(Refusal::Undrawn(Failure::Unrendered(Diagnostic(
+            "the chart did not parse".into(),
+        )))),
+    );
+}

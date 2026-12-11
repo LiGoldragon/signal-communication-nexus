@@ -7,7 +7,7 @@ Signal
   Domain.String
   Faculty.{ Role Domain }                     ; the faculty his words go back to, by its name in Flow
   Subject.String                              ; what the thing communicated is about
-  Text.String
+  Text.String                                 ; Markdown; a ```mermaid block is drawn as a picture
   Communication.{ Faculty Subject Text }      ; one thing communicated, one Matrix thread
   EventId.String                              ; the homeserver's name for a post
   Diagnostic.String
@@ -16,11 +16,13 @@ Signal
   Failure.[ Unread.Diagnostic                 ; the secret could not be read where it is kept
             Unreached.Diagnostic              ; the homeserver could not be reached
             Refused.{ HttpStatus ErrorCode }  ; the homeserver answered with an error
-            Unintelligible.Diagnostic ]       ; the homeserver answered what could not be read
+            Unintelligible.Diagnostic         ; the homeserver answered what could not be read
+            Unrendered.Diagnostic ]           ; the renderer drew no picture of a chart
   Refusal.[ Unconfigured
             Unchosen.Faculty                  ; the configured choosing lets this faculty not through
             Unsigned.Failure
             Unopened.Failure
+            Undrawn.Failure                   ; a chart could not be drawn and put on the homeserver
             Unposted.Failure
             LaneFailed.LaneFailure
             Unrecorded.Diagnostic ] ]

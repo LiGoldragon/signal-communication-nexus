@@ -69,6 +69,7 @@ pub enum Failure {
     Unreached(Diagnostic),
     Refused(Refused_Data),
     Unintelligible(Diagnostic),
+    Unrendered(Diagnostic),
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
@@ -78,6 +79,7 @@ pub enum Refusal {
     Unchosen(Faculty),
     Unsigned(Failure),
     Unopened(Failure),
+    Undrawn(Failure),
     Unposted(Failure),
     LaneFailed(nexus_exchange::LaneFailure),
     Unrecorded(Diagnostic),

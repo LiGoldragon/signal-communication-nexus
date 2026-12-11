@@ -6,7 +6,7 @@ Every type is generated from `ethos/signal.ethos` by Ethos Zero 32.2.2 into `src
 
 ## Inputs
 
-`Communicate.Communication`, `Communication.{ Faculty Subject Text }`: the faculty is the thread his words go back to, `Faculty.{ Role Domain }` as Flow names a faculty, the faculty name alone; the subject is what the thing communicated is about.
+`Communicate.Communication`, `Communication.{ Faculty Subject Text }`: the faculty is the thread his words go back to, `Faculty.{ Role Domain }` as Flow names a faculty, the faculty name alone; the subject is what the thing communicated is about. The text is Markdown, posted as the formatted body his client shows; each fenced block whose language is `mermaid` is drawn as a picture and posted after it.
 
 ```datom
 Communicate.{ { Code Communication } «The reset rule» «Reset.2 is published; it holds one question for you.» }
@@ -14,7 +14,7 @@ Communicate.{ { Code Communication } «The reset rule» «Reset.2 is published; 
 
 ## Outputs
 
-`Communicated.EventId` is the homeserver's name for the post. `CommunicateRefused.Refusal`, with `Refusal.[ Unconfigured Unchosen.Faculty Unsigned.Failure Unopened.Failure Unposted.Failure LaneFailed.LaneFailure Unrecorded.Diagnostic ]` and `Failure.[ Unread.Diagnostic Unreached.Diagnostic Refused.{ HttpStatus ErrorCode } Unintelligible.Diagnostic ]`. `LaneFailure` is imported from `nexus-exchange`.
+`Communicated.EventId` is the homeserver's name for the post. `CommunicateRefused.Refusal`, with `Refusal.[ Unconfigured Unchosen.Faculty Unsigned.Failure Unopened.Failure Undrawn.Failure Unposted.Failure LaneFailed.LaneFailure Unrecorded.Diagnostic ]` and `Failure.[ Unread.Diagnostic Unreached.Diagnostic Refused.{ HttpStatus ErrorCode } Unintelligible.Diagnostic Unrendered.Diagnostic ]`; `Undrawn` refuses a Communicate whose chart could not be drawn or put on the homeserver, before anything is posted. `LaneFailure` is imported from `nexus-exchange`.
 
 ```datom
 Communicated.$Yb8cR:example.org
