@@ -2,6 +2,7 @@
 #![cfg(feature = "datom")]
 
 use datom_codec::{Actualizing, Budget, Composing, Datomizable, Potential};
+use nexus::{Rejection, Unobserved as NexusUnobserved};
 use protos::{Protosizable, ReaderBudget, Textualizable};
 use signal_communication_nexus::{
     Communication, Diagnostic, Domain, ErrorCode, EventId, Faculty, Failure, HttpStatus, Input,
@@ -48,7 +49,7 @@ fn assert_round_trip<T: Composing + Datomizable + PartialEq + std::fmt::Debug>(
 fn communicate_round_trips_through_text() {
     assert_canonical(
         "Communicate.{ { Code Communication } «The reset rule» «Reset.2 is published; it holds one question for you.» }",
-        "Communicate.{ { Code Communication }\n              «The reset rule»\n              «Reset.2 is published; it holds one question for you.» }",
+        "Communicate.{\n  { Code Communication }\n  «The reset rule»\n  «Reset.2 is published; it holds one question for you.» }",
         &Input::Communicate(Communication {
             faculty: Faculty {
                 role: Role("Code".into()),
@@ -73,7 +74,7 @@ fn communicated_round_trips_through_text() {
 fn communicate_in_thread_round_trips_through_text() {
     assert_canonical(
         "CommunicateInThread.{ { «!room:example.org» «$root:example.org» «$reply:example.org» } { { Code Communication } «The reset rule» «One more detail.» } }",
-        "CommunicateInThread.{ { !room:example.org $root:example.org $reply:example.org }\n                      { { Code Communication }\n                        «The reset rule»\n                        «One more detail.» } }",
+        "CommunicateInThread.{\n  { !room:example.org $root:example.org $reply:example.org }\n  { { Code Communication }\n    «The reset rule»\n    «One more detail.» } }",
         &Input::CommunicateInThread(ThreadCommunication {
             matrix_thread: MatrixThread {
                 thread_room: ThreadRoom("!room:example.org".into()),
@@ -99,6 +100,35 @@ fn communicated_in_thread_round_trips_through_text() {
         "CommunicatedInThread.$continued:example.org",
         &Output::CommunicatedInThread(EventId("$continued:example.org".into())),
     );
+}
+
+#[test]
+fn an_unsubmitted_communication_round_trips_as_unobserved() {
+    assert_round_trip(
+        "Unobserved.Unsubmitted",
+        &Output::Unobserved(NexusUnobserved::Unsubmitted),
+    );
+}
+
+#[test]
+fn an_unanswered_communication_round_trips_as_unobserved() {
+    assert_round_trip(
+        "Unobserved.Unanswered",
+        &Output::Unobserved(NexusUnobserved::Unanswered),
+    );
+}
+
+#[test]
+fn a_transport_rejection_round_trips_as_unobserved() {
+    for (text, rejection) in [
+        ("Unobserved.Rejected.Unadmitted", Rejection::Unadmitted),
+        ("Unobserved.Rejected.Undecodable", Rejection::Undecodable),
+    ] {
+        assert_round_trip(
+            text,
+            &Output::Unobserved(NexusUnobserved::Rejected(rejection)),
+        );
+    }
 }
 
 #[test]
@@ -153,7 +183,7 @@ fn undrawn_refusal_round_trips_through_text() {
 fn overheard_refusal_round_trips_through_text() {
     assert_canonical(
         "CommunicateRefused.Overheard.[ Account.«@outsider:example.org» Anyone ]",
-        "CommunicateRefused.Overheard.[ Account.@outsider:example.org\n                               Anyone ]",
+        "CommunicateRefused.Overheard.[\n  Account.@outsider:example.org\n  Anyone ]",
         &Output::CommunicateRefused(Refusal::Overheard(vec![
             Overhearer::Account(UserId("@outsider:example.org".into())),
             Overhearer::Anyone,

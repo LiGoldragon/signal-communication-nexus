@@ -2,7 +2,7 @@
 
 The Communication Nexus's ordinary wire contract: one thing communicated to the living, posted as one Matrix thread, answered by the homeserver's name for the post or by the refusal naming the step that failed.
 
-Every type is generated from `ethos/signal.ethos` by Ethos Zero 32.2.2 into `src/generated/signal.rs`; the `generated` check regenerates it and refuses a committed file that differs. `ETHOS` is the authored source, and `impl signal::Contracted for Input` greets with its digest.
+Every type is generated from `ethos/signal.ethos` by Ethos Zero 36.0.0 into `src/generated/signal.rs`; the `generated` check regenerates it and refuses a committed file that differs. `ETHOS` is the authored source, and `impl signal::Contracted for Input` greets with its digest.
 
 ## Inputs
 
@@ -25,7 +25,7 @@ CommunicateInThread.{ { !room:example.org $root:example.org $reply:example.org }
 names for the new post. `CommunicateRefused.Refusal`, with
 `Refusal.[ Unconfigured Unchosen.Faculty Unsigned.Failure Unopened.Failure
 Unsurveyed.Failure Overheard.⟦ Overhearer ⟧ Undrawn.Failure Unposted.Failure
-LaneFailed.LaneFailure Unrecorded.Diagnostic ThreadRoomChanged ]` and
+Unrecorded.Diagnostic ThreadRoomChanged ]` and
 `Failure.[ Unread.Diagnostic Unreached.Diagnostic Refused.{ HttpStatus ErrorCode }
 Unintelligible.Diagnostic Unrendered.Diagnostic ]`; `ThreadRoomChanged` refuses
 a continuation whose named room is no longer the Nexus's room. `Undrawn`
@@ -35,7 +35,7 @@ members are read: `Unsurveyed` refuses when they cannot be, and `Overheard`
 names who could read the room besides the machine and the living,
 `Overhearer.[ Account.UserId Anyone ]`: an account joined or invited, or
 `Anyone` when the room lets anyone join it or read its history. The machine
-posts to him alone. `LaneFailure` is imported from `nexus-exchange`.
+posts to him alone. `Unobserved.Unobserved`, imported from `nexus` as `:nexus:[ Unobserved ]`, answers a call whose outcome the Nexus did not observe (`Unsubmitted`, `Rejected.Rejection` or `Unanswered`); it is the contract's own output beside the refusal, and `Unanswered` does not say whether the post was made.
 
 ```datom
 Communicated.$Yb8cR:example.org
@@ -44,10 +44,11 @@ CommunicateRefused.Unchosen.{ Direction System }
 CommunicateRefused.Unposted.Refused.{ 429 M_LIMIT_EXCEEDED }
 CommunicateRefused.Overheard.[ Account.«@outsider:example.org» ]
 CommunicateRefused.ThreadRoomChanged
+Unobserved.Unanswered
 ```
 
-The codec prints a bare symbol where a string has none of the characters that need guillemets (`«$Yb8cR:example.org»` reads and prints as `$Yb8cR:example.org`), and breaks a line that grows long; both forms read to the same value.
+The codec prints a bare symbol where a string has none of the characters that need guillemets (`«$Yb8cR:example.org»` reads and prints as `$Yb8cR:example.org`), and prints a headed structure with a next layer with its elements beneath the head, two spaces in from where the head starts (`Communicate.{\n  { Code Communication }\n  «The reset rule»\n  «…» }`); the compact and the canonical forms read to the same value.
 
 ## Features
 
-`datom` adds the Datom Codec derives to every type, and carries `nexus-exchange/datom` and `signal/datom`. `tests/datom_contract.rs` runs under it.
+`datom` adds the Datom Codec derives to every type, and carries `nexus/datom` and `signal/datom`. `tests/datom_contract.rs` runs under it.
