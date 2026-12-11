@@ -133,6 +133,63 @@ pub struct ReferencedReply {
     pub communication: Communication,
 }
 #[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
+pub struct MessageLimit(pub i64);
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
+pub struct InboxRequest {
+    pub faculty: Faculty,
+    pub message_limit: MessageLimit,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
+pub struct InReplyToReference(pub alloc::string::String);
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
+pub struct VerifiedReply {
+    pub message_reference: MessageReference,
+    pub in_reply_to_reference: InReplyToReference,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
+pub enum AnswerStatus {
+    Unanswered,
+    ReplyPosted(MessageReference),
+    Answered(MessageReference),
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
+pub struct InboxMessage {
+    pub message_reference: MessageReference,
+    pub subject: Subject,
+    pub text: Text,
+    pub answer_status: AnswerStatus,
+}
+#[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(
     feature = "datom",
@@ -229,6 +286,10 @@ pub enum Refusal {
     ThreadRoomChanged,
     Unloaded(Unloaded_Data),
     UnknownMessageReference(MessageReference),
+    InvalidMessageLimit,
+    UnknownReplyReceipt,
+    ReplyNotRead,
+    ReplyMismatch,
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
@@ -243,6 +304,8 @@ pub enum Input {
     CommunicateReferenced(Communication),
     Reply(ReferencedReply),
     CommunicateFileReferenced(FileCommunication),
+    Inbox(InboxRequest),
+    VerifyReply(MessageReference),
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
@@ -257,6 +320,8 @@ pub enum Output {
     CommunicatedReferenced(MessageReference),
     Replied(MessageReference),
     CommunicatedFileReferenced(MessageReference),
+    InboxListed(alloc::vec::Vec<InboxMessage>),
+    ReplyVerified(VerifiedReply),
     CommunicateRefused(Refusal),
     Unobserved(nexus::Unobserved),
 }
@@ -287,6 +352,14 @@ pub trait Answering {
         &self,
         file_communication: &FileCommunication,
     ) -> core::result::Result<MessageReference, Output>;
+    fn inbox(
+        &self,
+        inbox_request: &InboxRequest,
+    ) -> core::result::Result<alloc::vec::Vec<InboxMessage>, Output>;
+    fn verify_reply(
+        &self,
+        message_reference: &MessageReference,
+    ) -> core::result::Result<VerifiedReply, Output>;
 }
 #[rustfmt::skip]
 pub trait Answerable {
@@ -325,6 +398,14 @@ impl Answerable for Input {
                 nexus
                     .communicate_file_referenced(carried)
                     .map_or_else(|refusal| refusal, Output::CommunicatedFileReferenced)
+            }
+            Input::Inbox(carried) => {
+                nexus.inbox(carried).map_or_else(|refusal| refusal, Output::InboxListed)
+            }
+            Input::VerifyReply(carried) => {
+                nexus
+                    .verify_reply(carried)
+                    .map_or_else(|refusal| refusal, Output::ReplyVerified)
             }
         }
     }

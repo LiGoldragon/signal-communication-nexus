@@ -5,13 +5,17 @@ Signal
   CommunicateFile.FileCommunication
   CommunicateReferenced.Communication
   Reply.ReferencedReply
-  CommunicateFileReferenced.FileCommunication ]
+  CommunicateFileReferenced.FileCommunication
+  Inbox.InboxRequest
+  VerifyReply.MessageReference ]
 [ Communicated.EventId
   CommunicatedInThread.EventId
   CommunicatedFile.EventId
   CommunicatedReferenced.MessageReference
   Replied.MessageReference
   CommunicatedFileReferenced.MessageReference
+  InboxListed.⟦ InboxMessage ⟧
+  ReplyVerified.VerifiedReply
   CommunicateRefused.Refusal
   Unobserved.Unobserved ]
 [ Role.String
@@ -29,6 +33,14 @@ Signal
   FileCommunication.{ Communication FilePath } ; the file posted inside the thread whose root is the communication
   MessageReference.String                    ; an exact short reference issued by Communication, never a Matrix ID or a prefix
   ReferencedReply.{ MessageReference Communication }
+  MessageLimit.Integer
+  InboxRequest.{ Faculty MessageLimit }
+  InReplyToReference.String                  ; a short reference to the message answered by a receipt
+  VerifiedReply.{ MessageReference InReplyToReference }
+  AnswerStatus.[ Unanswered
+                 ReplyPosted.MessageReference
+                 Answered.MessageReference ]
+  InboxMessage.{ MessageReference Subject Text AnswerStatus }
   EventId.String                              ; the homeserver's name for a post
   UserId.String                               ; a Matrix account, as @name:server
   Overhearer.[ Account.UserId                 ; an account joined or invited besides the machine and the living
@@ -52,4 +64,8 @@ Signal
             Unrecorded.Diagnostic
             ThreadRoomChanged
             Unloaded.{ FilePath Diagnostic } ; the file, or a picture it names, could not be read or is not a PNG
-            UnknownMessageReference.MessageReference ] ]
+            UnknownMessageReference.MessageReference
+            InvalidMessageLimit
+            UnknownReplyReceipt
+            ReplyNotRead
+            ReplyMismatch ] ]

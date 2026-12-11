@@ -1,5 +1,12 @@
 # Upgrades
 
+## 0.6.7 — inbox and reply verification (sa40)
+
+Adds `Inbox.{ Faculty MessageLimit }` and `VerifyReply.<short receipt>`. A
+listed message is `Unanswered`, `ReplyPosted.<receipt>`, or
+`Answered.<receipt>` after homeserver readback. Verification never returns
+Matrix IDs. The ordinary greeting moves with the contract.
+
 ## 0.6.6 — short message references (g1eg)
 
 The Thinking Machine can start a thread, reply, or relay a file without handling a Matrix ID. The three reference-paired operations and an unknown-reference refusal change the contract digest; clients and the Nexus must move together. The exact-ID operations retain their forms.
