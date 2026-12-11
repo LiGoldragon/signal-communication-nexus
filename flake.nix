@@ -1,7 +1,7 @@
 {
   description = "The Communication Nexus's ordinary vocabulary: what is communicated to the living, and how a post is refused.";
   inputs.base.url = "git+https://github.com/LiGoldragon/build-base?ref=refs/heads/main&rev=a019d3d7daedec5f799fbd11ec85b432a36eb15a";
-  inputs.ethos.url = "git+https://github.com/LiGoldragon/ethos-zero?ref=refs/heads/main&rev=f7c5925d594e424126fdd999a4c3e02fd92c9671";
+  inputs.ethos.url = "git+https://github.com/LiGoldragon/ethos-zero?ref=refs/heads/main&rev=ab7a180db70193a0e6cd0a6e4467b49aab977e74";
   inputs.ethos.inputs.base.follows = "base";
   outputs = { self, base, ethos }: base.lib.workspaceOutputs {
     cargoNix = ./Cargo.nix;

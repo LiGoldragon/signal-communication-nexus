@@ -2,7 +2,7 @@
 
 The Communication Nexus's ordinary wire contract: one thing communicated to the living, posted as one Matrix thread, answered by the homeserver's name for the post or by the refusal naming the step that failed.
 
-Every type is generated from `ethos/signal.ethos` by Ethos Zero 41.0.1 into `src/generated/signal.rs`; the `generated` check regenerates it and refuses a committed file that differs.
+Every type is generated from `ethos/signal.ethos` by Ethos Zero 41.0.0 (`ab7a180`) into `src/generated/signal.rs`; the `generated` check regenerates it and refuses a committed file that differs.
 
 The generated `Input` greets with the crate’s `DIGEST`, which composes the canonical contract with `nexus::DIGEST`.
 

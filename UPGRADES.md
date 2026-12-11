@@ -1,6 +1,12 @@
 # Upgrades
 
-## 0.6.4 — the composed greeting (fyy5)
+## 0.6.5 — the composed greeting, on the train’s generator (fyy5, kbba)
+
+Upgrade from 0.6.3: `Input::greeting()` now carries the canonical contract composed with `nexus::DIGEST`. Its digest changes from `5394480868522169780` to `-5795954317717250526`. The greeting and receipt keep their frame layout; mixed old and new peers refuse one another. Move the Nexus, its translator, and its ordinary and meta clients together. No Matrix migration is needed.
+
+The branch-only 0.6.4 candidate (`06106ba`, never deployed) used Ethos Zero 41.0.1. This release uses the same Ethos Zero 41.0.0 (`ab7a180`) as nexus’s build dependency; regeneration is byte-identical to the candidate and reports no omitted digest edges. The remaining pins are unchanged from the candidate.
+
+## 0.6.4 — branch-only candidate, not deployed (fyy5)
 
 Ethos Zero 41.0.1 (`f7c5925`) now generates `Input`’s `signal::Contracted` implementation. It greets with the exported `DIGEST`: the canonical contract composed with `nexus::DIGEST`, rather than a hash of the authored file alone. Generation reports no omitted digest edges. The hand-written implementation and its source string `ETHOS` are removed.
 
