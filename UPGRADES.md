@@ -1,5 +1,9 @@
 # Upgrades
 
+## 0.6.2 — carried through the shared adapter (rs0z, with d827)
+
+Under the new feature `translating`, `Input` is `translator_contract::Enveloping`, the call itself with its caller dropped, and `Output` is `translator_contract::Answered`, the answer as it came. The shared serving (translator-serving 0.9.3, translator-contract 0.2.0, c0bc2a8) asks them of every contract a translator names, and the orphan rule puts them here. Nothing else changes: not the types, the digest or the wire form.
+
 ## 0.6.1 — on nexus 0.15.0 (rs0z, with d827)
 
 A repin alone: nexus moves from 0.14 (b2f872e) to 0.15.0 (2cfaf66), the release that declares the hand-written traits in Ethos (d827). This contract calls none of those traits, and its types, its digest and its wire form are unchanged. It lands after d827, whose nexus revision it is repinned to then.
