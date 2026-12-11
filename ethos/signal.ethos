@@ -1,7 +1,9 @@
 Signal
 [ nexus_exchange:[ LaneFailure ] ]
-[ Communicate.Communication ]
+[ Communicate.Communication
+  CommunicateInThread.ThreadCommunication ]
 [ Communicated.EventId
+  CommunicatedInThread.EventId
   CommunicateRefused.Refusal ]
 [ Role.String
   Domain.String
@@ -9,6 +11,11 @@ Signal
   Subject.String                              ; what the thing communicated is about
   Text.String                                 ; Markdown; a ```mermaid block is drawn as a picture
   Communication.{ Faculty Subject Text }      ; one thing communicated, one Matrix thread
+  ThreadRoom.String                           ; the Matrix room holding an existing thread
+  ThreadRoot.String                           ; the event at the root of an existing Matrix thread
+  ReplyTo.String                              ; the event the new post replies to
+  MatrixThread.{ ThreadRoom ThreadRoot ReplyTo }
+  ThreadCommunication.{ MatrixThread Communication }
   EventId.String                              ; the homeserver's name for a post
   UserId.String                               ; a Matrix account, as @name:server
   Overhearer.[ Account.UserId                 ; an account joined or invited besides the machine and the living
@@ -30,4 +37,5 @@ Signal
             Undrawn.Failure                   ; a chart could not be drawn and put on the homeserver
             Unposted.Failure
             LaneFailed.LaneFailure
-            Unrecorded.Diagnostic ] ]
+            Unrecorded.Diagnostic
+            ThreadRoomChanged ] ]

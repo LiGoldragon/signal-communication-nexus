@@ -5,7 +5,8 @@ use datom_codec::{Actualizing, Budget, Composing, Datomizable, Potential};
 use protos::{Protosizable, ReaderBudget, Textualizable};
 use signal_communication_nexus::{
     Communication, Diagnostic, Domain, ErrorCode, EventId, Faculty, Failure, HttpStatus, Input,
-    Output, Overhearer, Refusal, Refused_Data, Role, Subject, Text, UserId,
+    MatrixThread, Output, Overhearer, Refusal, Refused_Data, ReplyTo, Role, Subject, Text,
+    ThreadCommunication, ThreadRoom, ThreadRoot, UserId,
 };
 
 fn text<T: Datomizable>(value: &T) -> String {
@@ -65,6 +66,46 @@ fn communicated_round_trips_through_text() {
         "Communicated.«$Yb8cR:example.org»",
         "Communicated.$Yb8cR:example.org",
         &Output::Communicated(EventId("$Yb8cR:example.org".into())),
+    );
+}
+
+#[test]
+fn communicate_in_thread_round_trips_through_text() {
+    assert_canonical(
+        "CommunicateInThread.{ { «!room:example.org» «$root:example.org» «$reply:example.org» } { { Code Communication } «The reset rule» «One more detail.» } }",
+        "CommunicateInThread.{ { !room:example.org $root:example.org $reply:example.org }\n                      { { Code Communication }\n                        «The reset rule»\n                        «One more detail.» } }",
+        &Input::CommunicateInThread(ThreadCommunication {
+            matrix_thread: MatrixThread {
+                thread_room: ThreadRoom("!room:example.org".into()),
+                thread_root: ThreadRoot("$root:example.org".into()),
+                reply_to: ReplyTo("$reply:example.org".into()),
+            },
+            communication: Communication {
+                faculty: Faculty {
+                    role: Role("Code".into()),
+                    domain: Domain("Communication".into()),
+                },
+                subject: Subject("The reset rule".into()),
+                text: Text("One more detail.".into()),
+            },
+        }),
+    );
+}
+
+#[test]
+fn communicated_in_thread_round_trips_through_text() {
+    assert_canonical(
+        "CommunicatedInThread.«$continued:example.org»",
+        "CommunicatedInThread.$continued:example.org",
+        &Output::CommunicatedInThread(EventId("$continued:example.org".into())),
+    );
+}
+
+#[test]
+fn thread_room_changed_round_trips_through_text() {
+    assert_round_trip(
+        "CommunicateRefused.ThreadRoomChanged",
+        &Output::CommunicateRefused(Refusal::ThreadRoomChanged),
     );
 }
 

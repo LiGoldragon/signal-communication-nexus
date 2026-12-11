@@ -41,6 +41,33 @@ pub struct Communication {
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub struct ThreadRoom(pub alloc::string::String);
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub struct ThreadRoot(pub alloc::string::String);
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub struct ReplyTo(pub alloc::string::String);
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub struct MatrixThread {
+    pub thread_room: ThreadRoom,
+    pub thread_root: ThreadRoot,
+    pub reply_to: ReplyTo,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub struct ThreadCommunication {
+    pub matrix_thread: MatrixThread,
+    pub communication: Communication,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
 pub struct EventId(pub alloc::string::String);
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -96,18 +123,21 @@ pub enum Refusal {
     Unposted(Failure),
     LaneFailed(nexus_exchange::LaneFailure),
     Unrecorded(Diagnostic),
+    ThreadRoomChanged,
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
 pub enum Input {
     Communicate(Communication),
+    CommunicateInThread(ThreadCommunication),
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
 pub enum Output {
     Communicated(EventId),
+    CommunicatedInThread(EventId),
     CommunicateRefused(Refusal),
 }
 #[rustfmt::skip]
@@ -116,6 +146,10 @@ pub trait Answering {
     fn communicate(
         &self,
         communication: &Communication,
+    ) -> core::result::Result<EventId, Output>;
+    fn communicate_in_thread(
+        &self,
+        thread_communication: &ThreadCommunication,
     ) -> core::result::Result<EventId, Output>;
 }
 #[rustfmt::skip]
@@ -132,6 +166,11 @@ impl Answerable for Input {
                 nexus
                     .communicate(carried)
                     .map_or_else(|refusal| refusal, Output::Communicated)
+            }
+            Input::CommunicateInThread(carried) => {
+                nexus
+                    .communicate_in_thread(carried)
+                    .map_or_else(|refusal| refusal, Output::CommunicatedInThread)
             }
         }
     }
