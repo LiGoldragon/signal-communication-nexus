@@ -5,7 +5,7 @@ use datom_codec::{Actualizing, Budget, Composing, Datomizable, Potential};
 use protos::{Protosizable, ReaderBudget, Textualizable};
 use signal_communication_nexus::{
     Communication, Diagnostic, Domain, ErrorCode, EventId, Faculty, Failure, HttpStatus, Input,
-    Output, Refusal, Refused_Data, Role, Subject, Text,
+    Output, Overhearer, Refusal, Refused_Data, Role, Subject, Text, UserId,
 };
 
 fn text<T: Datomizable>(value: &T) -> String {
@@ -105,5 +105,28 @@ fn undrawn_refusal_round_trips_through_text() {
         &Output::CommunicateRefused(Refusal::Undrawn(Failure::Unrendered(Diagnostic(
             "the chart did not parse".into(),
         )))),
+    );
+}
+
+#[test]
+fn overheard_refusal_round_trips_through_text() {
+    assert_canonical(
+        "CommunicateRefused.Overheard.[ Account.«@outsider:example.org» Anyone ]",
+        "CommunicateRefused.Overheard.[ Account.@outsider:example.org\n                               Anyone ]",
+        &Output::CommunicateRefused(Refusal::Overheard(vec![
+            Overhearer::Account(UserId("@outsider:example.org".into())),
+            Overhearer::Anyone,
+        ])),
+    );
+}
+
+#[test]
+fn unsurveyed_refusal_round_trips_through_text() {
+    assert_round_trip(
+        "CommunicateRefused.Unsurveyed.Refused.{ 403 M_FORBIDDEN }",
+        &Output::CommunicateRefused(Refusal::Unsurveyed(Failure::Refused(Refused_Data {
+            http_status: HttpStatus(403),
+            error_code: ErrorCode("M_FORBIDDEN".into()),
+        }))),
     );
 }

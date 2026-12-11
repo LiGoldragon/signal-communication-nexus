@@ -14,12 +14,13 @@ Communicate.{ { Code Communication } «The reset rule» «Reset.2 is published; 
 
 ## Outputs
 
-`Communicated.EventId` is the homeserver's name for the post. `CommunicateRefused.Refusal`, with `Refusal.[ Unconfigured Unchosen.Faculty Unsigned.Failure Unopened.Failure Undrawn.Failure Unposted.Failure LaneFailed.LaneFailure Unrecorded.Diagnostic ]` and `Failure.[ Unread.Diagnostic Unreached.Diagnostic Refused.{ HttpStatus ErrorCode } Unintelligible.Diagnostic Unrendered.Diagnostic ]`; `Undrawn` refuses a Communicate whose chart could not be drawn or put on the homeserver, before anything is posted. `LaneFailure` is imported from `nexus-exchange`.
+`Communicated.EventId` is the homeserver's name for the post. `CommunicateRefused.Refusal`, with `Refusal.[ Unconfigured Unchosen.Faculty Unsigned.Failure Unopened.Failure Unsurveyed.Failure Overheard.⟦ Overhearer ⟧ Undrawn.Failure Unposted.Failure LaneFailed.LaneFailure Unrecorded.Diagnostic ]` and `Failure.[ Unread.Diagnostic Unreached.Diagnostic Refused.{ HttpStatus ErrorCode } Unintelligible.Diagnostic Unrendered.Diagnostic ]`; `Undrawn` refuses a Communicate whose chart could not be drawn or put on the homeserver, before anything is posted. Before anything is drawn or posted, the room's members are read: `Unsurveyed` refuses when they cannot be, and `Overheard` names who could read the room besides the machine and the living, `Overhearer.[ Account.UserId Anyone ]`: an account joined or invited, or `Anyone` when the room lets anyone join it or read its history. The machine posts to him alone. `LaneFailure` is imported from `nexus-exchange`.
 
 ```datom
 Communicated.$Yb8cR:example.org
 CommunicateRefused.Unchosen.{ Direction System }
 CommunicateRefused.Unposted.Refused.{ 429 M_LIMIT_EXCEEDED }
+CommunicateRefused.Overheard.[ Account.«@outsider:example.org» ]
 ```
 
 The codec prints a bare symbol where a string has none of the characters that need guillemets (`«$Yb8cR:example.org»` reads and prints as `$Yb8cR:example.org`), and breaks a line that grows long; both forms read to the same value.
