@@ -5,9 +5,9 @@ use datom_codec::{Actualizing, Budget, Composing, Datomizable, Potential};
 use nexus::{Rejection, Unobserved as NexusUnobserved};
 use protos::{Protosizable, ReaderBudget, Textualizable};
 use signal_communication_nexus::{
-    Communication, Diagnostic, Domain, ErrorCode, EventId, Faculty, Failure, HttpStatus, Input,
-    MatrixThread, Output, Overhearer, Refusal, Refused_Data, ReplyTo, Role, Subject, Text,
-    ThreadCommunication, ThreadRoom, ThreadRoot, UserId,
+    Communication, Diagnostic, Domain, ErrorCode, EventId, Faculty, Failure, FileCommunication,
+    FilePath, HttpStatus, Input, MatrixThread, Output, Overhearer, Refusal, Refused_Data, ReplyTo,
+    Role, Subject, Text, ThreadCommunication, ThreadRoom, ThreadRoot, Unloaded_Data, UserId,
 };
 
 fn text<T: Datomizable>(value: &T) -> String {
@@ -99,6 +99,46 @@ fn communicated_in_thread_round_trips_through_text() {
         "CommunicatedInThread.«$continued:example.org»",
         "CommunicatedInThread.$continued:example.org",
         &Output::CommunicatedInThread(EventId("$continued:example.org".into())),
+    );
+}
+
+#[test]
+fn communicate_file_round_trips_through_text() {
+    assert_canonical(
+        "CommunicateFile.{ { { Code Communication } «The mautrix fit» «What Hermes uses, and how mautrix-go would fit.» } «/home/li/notes/mautrix-fit.md» }",
+        "CommunicateFile.{\n  { { Code Communication }\n    «The mautrix fit»\n    «What Hermes uses, and how mautrix-go would fit.» }\n  /home/li/notes/mautrix-fit.md }",
+        &Input::CommunicateFile(FileCommunication {
+            communication: Communication {
+                faculty: Faculty {
+                    role: Role("Code".into()),
+                    domain: Domain("Communication".into()),
+                },
+                subject: Subject("The mautrix fit".into()),
+                text: Text("What Hermes uses, and how mautrix-go would fit.".into()),
+            },
+            file_path: FilePath("/home/li/notes/mautrix-fit.md".into()),
+        }),
+    );
+}
+
+#[test]
+fn communicated_file_round_trips_through_text() {
+    assert_canonical(
+        "CommunicatedFile.«$root:example.org»",
+        "CommunicatedFile.$root:example.org",
+        &Output::CommunicatedFile(EventId("$root:example.org".into())),
+    );
+}
+
+#[test]
+fn unloaded_refusal_round_trips_through_text() {
+    assert_canonical(
+        "CommunicateRefused.Unloaded.{ «/home/li/notes/chart.png» «not a PNG» }",
+        "CommunicateRefused.Unloaded.{ /home/li/notes/chart.png «not a PNG» }",
+        &Output::CommunicateRefused(Refusal::Unloaded(Unloaded_Data {
+            file_path: FilePath("/home/li/notes/chart.png".into()),
+            diagnostic: Diagnostic("not a PNG".into()),
+        })),
     );
 }
 

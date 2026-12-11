@@ -14,23 +14,37 @@ names that thread as `MatrixThread.{ ThreadRoom ThreadRoot ReplyTo }`: its room,
 its thread root, and the event the new post replies to. `Communicate` is
 unchanged and starts a new Matrix thread.
 
+`CommunicateFile.FileCommunication` posts a file to him as a thread of its own.
+`FileCommunication.{ Communication FilePath }`: the communication is the
+thread's root, a short post saying what the thread is about; `FilePath` is the
+absolute path of a Markdown file, which the Nexus reads as the same user. The
+file's content follows inside the thread, cut at each picture: a fenced
+`mermaid` block is drawn, and a Markdown image whose path is a local PNG,
+absolute or relative to the file's directory, is put in its place. The file is
+read and every picture drawn or read and put on the homeserver before the root
+is posted.
+
 ```datom
 Communicate.{ { Code Communication } «The reset rule» «Reset.2 is published; it holds one question for you.» }
 CommunicateInThread.{ { !room:example.org $root:example.org $reply:example.org } { { Code Communication } «The reset rule» «One more detail.» } }
+CommunicateFile.{ { { Code Communication } «The mautrix fit» «What Hermes uses, and how mautrix-go would fit.» } /home/li/notes/mautrix-fit.md }
 ```
 
 ## Outputs
 
 `Communicated.EventId` and `CommunicatedInThread.EventId` are the homeserver's
-names for the new post. `CommunicateRefused.Refusal`, with
+names for the new post; `CommunicatedFile.EventId` names the root of the file's
+thread. `CommunicateRefused.Refusal`, with
 `Refusal.[ Unconfigured Unchosen.Faculty Unsigned.Failure Unopened.Failure
 Unsurveyed.Failure Overheard.⟦ Overhearer ⟧ Undrawn.Failure Unposted.Failure
-Unrecorded.Diagnostic ThreadRoomChanged ]` and
+Unrecorded.Diagnostic ThreadRoomChanged Unloaded.{ FilePath Diagnostic } ]` and
 `Failure.[ Unread.Diagnostic Unreached.Diagnostic Refused.{ HttpStatus ErrorCode }
 Unintelligible.Diagnostic Unrendered.Diagnostic ]`; `ThreadRoomChanged` refuses
 a continuation whose named room is no longer the Nexus's room. `Undrawn`
-refuses a Communicate whose chart could not be drawn or put on the homeserver,
-before anything is posted. Before anything is drawn or posted, the room's
+refuses a communication whose chart could not be drawn, or whose picture could
+not be put on the homeserver, before anything is posted. `Unloaded` refuses a
+file that could not be read, or a picture it names that could not be read or is
+not a PNG, before anything is posted. Before anything is drawn or posted, the room's
 members are read: `Unsurveyed` refuses when they cannot be, and `Overheard`
 names who could read the room besides the machine and the living,
 `Overhearer.[ Account.UserId Anyone ]`: an account joined or invited, or
@@ -40,10 +54,12 @@ posts to him alone. `Unobserved.Unobserved`, imported from `nexus` as `:nexus:[ 
 ```datom
 Communicated.$Yb8cR:example.org
 CommunicatedInThread.$continued:example.org
+CommunicatedFile.$root:example.org
 CommunicateRefused.Unchosen.{ Direction System }
 CommunicateRefused.Unposted.Refused.{ 429 M_LIMIT_EXCEEDED }
 CommunicateRefused.Overheard.[ Account.«@outsider:example.org» ]
 CommunicateRefused.ThreadRoomChanged
+CommunicateRefused.Unloaded.{ /home/li/notes/chart.png «not a PNG» }
 Unobserved.Unanswered
 ```
 

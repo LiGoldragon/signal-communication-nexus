@@ -104,6 +104,23 @@ pub struct ThreadCommunication {
     feature = "datom",
     derive(datom_codec::Datomizable, datom_codec::Compositional)
 )]
+pub struct FilePath(pub alloc::string::String);
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
+pub struct FileCommunication {
+    pub communication: Communication,
+    pub file_path: FilePath,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
 pub struct EventId(pub alloc::string::String);
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -172,6 +189,16 @@ pub enum Failure {
     feature = "datom",
     derive(datom_codec::Datomizable, datom_codec::Compositional)
 )]
+pub struct Unloaded_Data {
+    pub file_path: FilePath,
+    pub diagnostic: Diagnostic,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
 pub enum Refusal {
     Unconfigured,
     Unchosen(Faculty),
@@ -183,6 +210,7 @@ pub enum Refusal {
     Unposted(Failure),
     Unrecorded(Diagnostic),
     ThreadRoomChanged,
+    Unloaded(Unloaded_Data),
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
@@ -193,6 +221,7 @@ pub enum Refusal {
 pub enum Input {
     Communicate(Communication),
     CommunicateInThread(ThreadCommunication),
+    CommunicateFile(FileCommunication),
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
@@ -203,6 +232,7 @@ pub enum Input {
 pub enum Output {
     Communicated(EventId),
     CommunicatedInThread(EventId),
+    CommunicatedFile(EventId),
     CommunicateRefused(Refusal),
     Unobserved(nexus::Unobserved),
 }
@@ -216,6 +246,10 @@ pub trait Answering {
     fn communicate_in_thread(
         &self,
         thread_communication: &ThreadCommunication,
+    ) -> core::result::Result<EventId, Output>;
+    fn communicate_file(
+        &self,
+        file_communication: &FileCommunication,
     ) -> core::result::Result<EventId, Output>;
 }
 #[rustfmt::skip]
@@ -237,6 +271,11 @@ impl Answerable for Input {
                 nexus
                     .communicate_in_thread(carried)
                     .map_or_else(|refusal| refusal, Output::CommunicatedInThread)
+            }
+            Input::CommunicateFile(carried) => {
+                nexus
+                    .communicate_file(carried)
+                    .map_or_else(|refusal| refusal, Output::CommunicatedFile)
             }
         }
     }

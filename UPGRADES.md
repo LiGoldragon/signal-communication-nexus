@@ -1,5 +1,16 @@
 # Upgrades
 
+## 0.6.0 — a file posted as a thread
+
+`CommunicateFile.FileCommunication` is appended after `CommunicateInThread` (ip6l: a file reaches him as a thread). `FileCommunication.{ Communication FilePath }`: the communication is the thread's short root post, and `FilePath.String` is the absolute path of the Markdown file the Nexus reads and posts inside that thread, cut at each picture. It is answered by `CommunicatedFile.EventId`, the root's event id.
+
+- `CommunicatedFile.EventId` is the third output, between `CommunicatedInThread` and `CommunicateRefused`, since Ethos Zero pairs each input with the output in its place; `CommunicateRefused` and `Unobserved` each move one place down.
+- `Refusal` gains `Unloaded.{ FilePath Diagnostic }`, appended after `ThreadRoomChanged`: the file, or a picture it names, could not be read or is not a PNG, and nothing was posted. `Undrawn` now also covers a picture read from a file that could not be put on the homeserver.
+
+**The contract digest moved,** and the wire form of `Input`, `Output` and `Refusal` changed, so the Nexus and its clients move together.
+
+**Pins.** Those of 0.5.0.
+
 ## 0.5.0 — the Signal 13 set, and an unobserved call is its own output
 
 The contract moves onto the set the train takes: signal 13.0.0 (`5864ab8`), nexus 0.14.0 (`b2f872e`), datom-codec 0.40.0 (`740e59c`) and protos 0.37.0 (`e1d7e96`), with Ethos Zero 36.0.0 (`e6081fc`) generating `src/generated/signal.rs` and build-base `a019d3d`. The graph holds one of each. The derive is `datom_codec::Compositional`.
