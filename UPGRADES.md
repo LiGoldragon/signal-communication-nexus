@@ -1,5 +1,9 @@
 # Upgrades
 
+## 0.6.1 — on nexus 0.15.0 (rs0z, with d827)
+
+A repin alone: nexus moves from 0.14 (b2f872e) to 0.15.0 (2cfaf66), the release that declares the hand-written traits in Ethos (d827). This contract calls none of those traits, and its types, its digest and its wire form are unchanged. It lands after d827, whose nexus revision it is repinned to then.
+
 ## 0.6.0 — a file posted as a thread
 
 `CommunicateFile.FileCommunication` is appended after `CommunicateInThread` (ip6l: a file reaches him as a thread). `FileCommunication.{ Communication FilePath }`: the communication is the thread's short root post, and `FilePath.String` is the absolute path of the Markdown file the Nexus reads and posts inside that thread, cut at each picture. It is answered by `CommunicatedFile.EventId`, the root's event id.
