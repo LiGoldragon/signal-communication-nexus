@@ -30,6 +30,21 @@ CommunicateInThread.{ { !room:example.org $root:example.org $reply:example.org }
 CommunicateFile.{ { { Code Communication } «The mautrix fit» «What Hermes uses, and how mautrix-go would fit.» } /home/li/notes/mautrix-fit.md }
 ```
 
+## Thinking Machine references
+
+`CommunicateReferenced.Communication`, `Reply.ReferencedReply` and
+`CommunicateFileReferenced.FileCommunication` return, respectively,
+`CommunicatedReferenced.MessageReference`, `Replied.MessageReference` and
+`CommunicatedFileReferenced.MessageReference`. A reply takes
+`ReferencedReply.{ MessageReference Communication }`. Copy the entire
+reference; this interface does not expand prefixes or accept raw Matrix
+IDs. An unissued reference is refused as
+`CommunicateRefused.UnknownMessageReference.<reference>`. An issued
+reference for a room no longer kept is refused as `ThreadRoomChanged`.
+
+The original three operations retain their exact-ID inputs and receipts for
+code that works with Matrix directly.
+
 ## Outputs
 
 `Communicated.EventId` and `CommunicatedInThread.EventId` are the homeserver's
@@ -37,7 +52,7 @@ names for the new post; `CommunicatedFile.EventId` names the root of the file's
 thread. `CommunicateRefused.Refusal`, with
 `Refusal.[ Unconfigured Unchosen.Faculty Unsigned.Failure Unopened.Failure
 Unsurveyed.Failure Overheard.⟦ Overhearer ⟧ Undrawn.Failure Unposted.Failure
-Unrecorded.Diagnostic ThreadRoomChanged Unloaded.{ FilePath Diagnostic } ]` and
+Unrecorded.Diagnostic ThreadRoomChanged Unloaded.{ FilePath Diagnostic } UnknownMessageReference.MessageReference ]` and
 `Failure.[ Unread.Diagnostic Unreached.Diagnostic Refused.{ HttpStatus ErrorCode }
 Unintelligible.Diagnostic Unrendered.Diagnostic ]`; `ThreadRoomChanged` refuses
 a continuation whose named room is no longer the Nexus's room. `Undrawn`

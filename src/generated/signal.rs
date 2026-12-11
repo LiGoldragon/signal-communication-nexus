@@ -121,6 +121,23 @@ pub struct FileCommunication {
     feature = "datom",
     derive(datom_codec::Datomizable, datom_codec::Compositional)
 )]
+pub struct MessageReference(pub alloc::string::String);
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
+pub struct ReferencedReply {
+    pub message_reference: MessageReference,
+    pub communication: Communication,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
 pub struct EventId(pub alloc::string::String);
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -211,6 +228,7 @@ pub enum Refusal {
     Unrecorded(Diagnostic),
     ThreadRoomChanged,
     Unloaded(Unloaded_Data),
+    UnknownMessageReference(MessageReference),
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
@@ -222,6 +240,9 @@ pub enum Input {
     Communicate(Communication),
     CommunicateInThread(ThreadCommunication),
     CommunicateFile(FileCommunication),
+    CommunicateReferenced(Communication),
+    Reply(ReferencedReply),
+    CommunicateFileReferenced(FileCommunication),
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
@@ -233,6 +254,9 @@ pub enum Output {
     Communicated(EventId),
     CommunicatedInThread(EventId),
     CommunicatedFile(EventId),
+    CommunicatedReferenced(MessageReference),
+    Replied(MessageReference),
+    CommunicatedFileReferenced(MessageReference),
     CommunicateRefused(Refusal),
     Unobserved(nexus::Unobserved),
 }
@@ -251,6 +275,18 @@ pub trait Answering {
         &self,
         file_communication: &FileCommunication,
     ) -> core::result::Result<EventId, Output>;
+    fn communicate_referenced(
+        &self,
+        communication: &Communication,
+    ) -> core::result::Result<MessageReference, Output>;
+    fn reply(
+        &self,
+        referenced_reply: &ReferencedReply,
+    ) -> core::result::Result<MessageReference, Output>;
+    fn communicate_file_referenced(
+        &self,
+        file_communication: &FileCommunication,
+    ) -> core::result::Result<MessageReference, Output>;
 }
 #[rustfmt::skip]
 pub trait Answerable {
@@ -276,6 +312,19 @@ impl Answerable for Input {
                 nexus
                     .communicate_file(carried)
                     .map_or_else(|refusal| refusal, Output::CommunicatedFile)
+            }
+            Input::CommunicateReferenced(carried) => {
+                nexus
+                    .communicate_referenced(carried)
+                    .map_or_else(|refusal| refusal, Output::CommunicatedReferenced)
+            }
+            Input::Reply(carried) => {
+                nexus.reply(carried).map_or_else(|refusal| refusal, Output::Replied)
+            }
+            Input::CommunicateFileReferenced(carried) => {
+                nexus
+                    .communicate_file_referenced(carried)
+                    .map_or_else(|refusal| refusal, Output::CommunicatedFileReferenced)
             }
         }
     }

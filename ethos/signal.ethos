@@ -2,10 +2,16 @@ Signal
 [ :nexus:[ Unobserved ] ]
 [ Communicate.Communication
   CommunicateInThread.ThreadCommunication
-  CommunicateFile.FileCommunication ]
+  CommunicateFile.FileCommunication
+  CommunicateReferenced.Communication
+  Reply.ReferencedReply
+  CommunicateFileReferenced.FileCommunication ]
 [ Communicated.EventId
   CommunicatedInThread.EventId
   CommunicatedFile.EventId
+  CommunicatedReferenced.MessageReference
+  Replied.MessageReference
+  CommunicatedFileReferenced.MessageReference
   CommunicateRefused.Refusal
   Unobserved.Unobserved ]
 [ Role.String
@@ -21,6 +27,8 @@ Signal
   ThreadCommunication.{ MatrixThread Communication }
   FilePath.String                             ; an absolute path the Nexus reads, as the same user
   FileCommunication.{ Communication FilePath } ; the file posted inside the thread whose root is the communication
+  MessageReference.String                    ; an exact short reference issued by Communication, never a Matrix ID or a prefix
+  ReferencedReply.{ MessageReference Communication }
   EventId.String                              ; the homeserver's name for a post
   UserId.String                               ; a Matrix account, as @name:server
   Overhearer.[ Account.UserId                 ; an account joined or invited besides the machine and the living
@@ -43,4 +51,5 @@ Signal
             Unposted.Failure
             Unrecorded.Diagnostic
             ThreadRoomChanged
-            Unloaded.{ FilePath Diagnostic } ] ] ; the file, or a picture it names, could not be read or is not a PNG
+            Unloaded.{ FilePath Diagnostic } ; the file, or a picture it names, could not be read or is not a PNG
+            UnknownMessageReference.MessageReference ] ]

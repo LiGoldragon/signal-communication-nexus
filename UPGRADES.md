@@ -1,5 +1,9 @@
 # Upgrades
 
+## 0.6.6 — short message references (g1eg)
+
+The Thinking Machine can start a thread, reply, or relay a file without handling a Matrix ID. The three reference-paired operations and an unknown-reference refusal change the contract digest; clients and the Nexus must move together. The exact-ID operations retain their forms.
+
 ## 0.6.3 — on the restart pair (vtdy)
 
 A repin alone: nexus moves to aaf1949, whose nexus-serving 0.10.1 reopens a socket a stopped pair left behind, and translator-contract to translator 86999b7, the revision whose serving (0.9.6) and client (0.7.2) take that nexus, so a consumer links one of each. The types, the digest and the wire form are unchanged.

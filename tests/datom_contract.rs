@@ -241,3 +241,32 @@ fn unsurveyed_refusal_round_trips_through_text() {
         }))),
     );
 }
+
+#[test]
+fn referenced_reply_and_receipt_round_trip_through_text() {
+    use signal_communication_nexus::{MessageReference, ReferencedReply};
+
+    let reference = MessageReference("m01ab23cd".into());
+    assert_canonical(
+        "Reply.{ m01ab23cd { { Code Communication } «The reset rule» Yes } }",
+        "Reply.{\n  m01ab23cd\n  { { Code Communication }\n    «The reset rule»\n    Yes } }",
+        &Input::Reply(ReferencedReply {
+            message_reference: reference.clone(),
+            communication: Communication {
+                faculty: Faculty {
+                    role: Role("Code".into()),
+                    domain: Domain("Communication".into()),
+                },
+                subject: Subject("The reset rule".into()),
+                text: Text("Yes".into()),
+            },
+        }),
+    );
+    assert_round_trip("Replied.m01ab23cd", &Output::Replied(reference));
+    assert_round_trip(
+        "CommunicateRefused.UnknownMessageReference.m01ab23c",
+        &Output::CommunicateRefused(Refusal::UnknownMessageReference(MessageReference(
+            "m01ab23c".into(),
+        ))),
+    );
+}

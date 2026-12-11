@@ -341,7 +341,7 @@ dependencies = [
 
 [[package]]
 name = "signal-communication-nexus"
-version = "0.6.3"
+version = "0.6.6"
 dependencies = [
  "datom-codec",
  "nexus",
