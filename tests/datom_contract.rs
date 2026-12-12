@@ -6,8 +6,9 @@ use nexus::{Rejection, Unobserved as NexusUnobserved};
 use protos::{Protosizable, ReaderBudget, Textualizable};
 use signal_communication_nexus::{
     Communication, Diagnostic, Domain, ErrorCode, EventId, Faculty, Failure, FileCommunication,
-    FilePath, HttpStatus, Input, MatrixThread, Output, Overhearer, Refusal, Refused_Data, ReplyTo,
-    Role, Subject, Text, ThreadCommunication, ThreadRoom, ThreadRoot, Unloaded_Data, UserId,
+    FilePath, HttpStatus, InboxReplyReceipt, Input, MatrixThread, MessageReference, Output,
+    Overhearer, ReferencedReply, Refusal, Refused_Data, ReplyTo, Role, Subject, Text,
+    ThreadCommunication, ThreadRoom, ThreadRoot, Unloaded_Data, UserId,
 };
 
 fn text<T: Datomizable>(value: &T) -> String {
@@ -43,6 +44,40 @@ fn assert_round_trip<T: Composing + Datomizable + PartialEq + std::fmt::Debug>(
     expected: &T,
 ) {
     assert_canonical(source, source, expected);
+}
+
+#[test]
+fn inbox_reply_and_readback_name_the_faculty_and_the_handle() {
+    let faculty = Faculty {
+        role: Role("Direction".into()),
+        domain: Domain("System".into()),
+    };
+    let reply = Input::ReplyToInbox(ReferencedReply {
+        message_reference: MessageReference("minbound".into()),
+        communication: Communication {
+            faculty: faculty.clone(),
+            subject: Subject("topic".into()),
+            text: Text("words".into()),
+        },
+    });
+    assert_eq!(
+        read::<Input>("ReplyToInbox.{ minbound { { Direction System } topic words } }"),
+        reply
+    );
+    assert_eq!(read::<Input>(&text(&reply)), reply);
+    let verification = Input::VerifyInboxReply(InboxReplyReceipt {
+        faculty,
+        message_reference: MessageReference("mposted".into()),
+    });
+    assert_eq!(
+        read::<Input>("VerifyInboxReply.{ { Direction System } mposted }"),
+        verification
+    );
+    assert_eq!(read::<Input>(&text(&verification)), verification);
+    assert_round_trip(
+        "InboxReplyPosted.mposted",
+        &Output::InboxReplyPosted(MessageReference("mposted".into())),
+    );
 }
 
 #[test]

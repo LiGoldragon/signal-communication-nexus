@@ -7,7 +7,9 @@ Signal
   Reply.ReferencedReply
   CommunicateFileReferenced.FileCommunication
   Inbox.InboxRequest
-  VerifyReply.MessageReference ]
+  VerifyReply.MessageReference
+  ReplyToInbox.ReferencedReply
+  VerifyInboxReply.InboxReplyReceipt ]
 [ Communicated.EventId
   CommunicatedInThread.EventId
   CommunicatedFile.EventId
@@ -16,6 +18,8 @@ Signal
   CommunicatedFileReferenced.MessageReference
   InboxListed.⟦ InboxMessage ⟧
   ReplyVerified.VerifiedReply
+  InboxReplyPosted.MessageReference
+  InboxReplyVerified.VerifiedReply
   CommunicateRefused.Refusal
   Unobserved.Unobserved ]
 [ Role.String
@@ -35,6 +39,7 @@ Signal
   ReferencedReply.{ MessageReference Communication }
   MessageLimit.Integer
   InboxRequest.{ Faculty MessageLimit }
+  InboxReplyReceipt.{ Faculty MessageReference }
   InReplyToReference.String                  ; a short reference to the message answered by a receipt
   VerifiedReply.{ MessageReference InReplyToReference }
   AnswerStatus.[ Unanswered

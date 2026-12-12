@@ -150,6 +150,16 @@ pub struct InboxRequest {
     pub message_limit: MessageLimit,
 }
 #[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
+pub struct InboxReplyReceipt {
+    pub faculty: Faculty,
+    pub message_reference: MessageReference,
+}
+#[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(
     feature = "datom",
@@ -306,6 +316,8 @@ pub enum Input {
     CommunicateFileReferenced(FileCommunication),
     Inbox(InboxRequest),
     VerifyReply(MessageReference),
+    ReplyToInbox(ReferencedReply),
+    VerifyInboxReply(InboxReplyReceipt),
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
@@ -322,6 +334,8 @@ pub enum Output {
     CommunicatedFileReferenced(MessageReference),
     InboxListed(alloc::vec::Vec<InboxMessage>),
     ReplyVerified(VerifiedReply),
+    InboxReplyPosted(MessageReference),
+    InboxReplyVerified(VerifiedReply),
     CommunicateRefused(Refusal),
     Unobserved(nexus::Unobserved),
 }
@@ -359,6 +373,14 @@ pub trait Answering {
     fn verify_reply(
         &self,
         message_reference: &MessageReference,
+    ) -> core::result::Result<VerifiedReply, Output>;
+    fn reply_to_inbox(
+        &self,
+        referenced_reply: &ReferencedReply,
+    ) -> core::result::Result<MessageReference, Output>;
+    fn verify_inbox_reply(
+        &self,
+        inbox_reply_receipt: &InboxReplyReceipt,
     ) -> core::result::Result<VerifiedReply, Output>;
 }
 #[rustfmt::skip]
@@ -406,6 +428,16 @@ impl Answerable for Input {
                 nexus
                     .verify_reply(carried)
                     .map_or_else(|refusal| refusal, Output::ReplyVerified)
+            }
+            Input::ReplyToInbox(carried) => {
+                nexus
+                    .reply_to_inbox(carried)
+                    .map_or_else(|refusal| refusal, Output::InboxReplyPosted)
+            }
+            Input::VerifyInboxReply(carried) => {
+                nexus
+                    .verify_inbox_reply(carried)
+                    .map_or_else(|refusal| refusal, Output::InboxReplyVerified)
             }
         }
     }
