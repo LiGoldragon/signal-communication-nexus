@@ -21,9 +21,9 @@ Signal
   ReplyVerified.VerifiedReply
   InboxReplyPosted.MessageReference
   InboxReplyVerified.VerifiedReply
+  SendVerified.MessageReference
   CommunicateRefused.Refusal
-  Unobserved.Unobserved
-  SendVerified.MessageReference ]
+  Unobserved.Unobserved ]
 [ Role.String
   Domain.String
   Faculty.{ Role Domain }                     ; the faculty his words go back to, by its name in Flow

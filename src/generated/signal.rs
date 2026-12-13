@@ -350,9 +350,9 @@ pub enum Output {
     ReplyVerified(VerifiedReply),
     InboxReplyPosted(MessageReference),
     InboxReplyVerified(VerifiedReply),
+    SendVerified(MessageReference),
     CommunicateRefused(Refusal),
     Unobserved(nexus::Unobserved),
-    SendVerified(MessageReference),
 }
 #[rustfmt::skip]
 #[allow(clippy::result_large_err, clippy::ptr_arg, clippy::borrowed_box)]
@@ -400,7 +400,7 @@ pub trait Answering {
     fn verify_send(
         &self,
         send_receipt: &SendReceipt,
-    ) -> core::result::Result<Refusal, Output>;
+    ) -> core::result::Result<MessageReference, Output>;
 }
 #[rustfmt::skip]
 pub trait Answerable {
@@ -461,7 +461,7 @@ impl Answerable for Input {
             Input::VerifySend(carried) => {
                 nexus
                     .verify_send(carried)
-                    .map_or_else(|refusal| refusal, Output::CommunicateRefused)
+                    .map_or_else(|refusal| refusal, Output::SendVerified)
             }
         }
     }
