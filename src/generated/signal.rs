@@ -160,6 +160,16 @@ pub struct InboxReplyReceipt {
     pub message_reference: MessageReference,
 }
 #[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
+pub struct SendReceipt {
+    pub faculty: Faculty,
+    pub message_reference: MessageReference,
+}
+#[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(
     feature = "datom",
@@ -300,6 +310,9 @@ pub enum Refusal {
     UnknownReplyReceipt,
     ReplyNotRead,
     ReplyMismatch,
+    UnknownSendReceipt,
+    SendNotRead,
+    SendMismatch,
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
@@ -318,6 +331,7 @@ pub enum Input {
     VerifyReply(MessageReference),
     ReplyToInbox(ReferencedReply),
     VerifyInboxReply(InboxReplyReceipt),
+    VerifySend(SendReceipt),
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
@@ -338,6 +352,7 @@ pub enum Output {
     InboxReplyVerified(VerifiedReply),
     CommunicateRefused(Refusal),
     Unobserved(nexus::Unobserved),
+    SendVerified(MessageReference),
 }
 #[rustfmt::skip]
 #[allow(clippy::result_large_err, clippy::ptr_arg, clippy::borrowed_box)]
@@ -382,6 +397,10 @@ pub trait Answering {
         &self,
         inbox_reply_receipt: &InboxReplyReceipt,
     ) -> core::result::Result<VerifiedReply, Output>;
+    fn verify_send(
+        &self,
+        send_receipt: &SendReceipt,
+    ) -> core::result::Result<Refusal, Output>;
 }
 #[rustfmt::skip]
 pub trait Answerable {
@@ -438,6 +457,11 @@ impl Answerable for Input {
                 nexus
                     .verify_inbox_reply(carried)
                     .map_or_else(|refusal| refusal, Output::InboxReplyVerified)
+            }
+            Input::VerifySend(carried) => {
+                nexus
+                    .verify_send(carried)
+                    .map_or_else(|refusal| refusal, Output::CommunicateRefused)
             }
         }
     }

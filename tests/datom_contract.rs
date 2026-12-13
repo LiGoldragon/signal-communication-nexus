@@ -7,7 +7,7 @@ use protos::{Protosizable, ReaderBudget, Textualizable};
 use signal_communication_nexus::{
     Communication, Diagnostic, Domain, ErrorCode, EventId, Faculty, Failure, FileCommunication,
     FilePath, HttpStatus, InboxReplyReceipt, Input, MatrixThread, MessageReference, Output,
-    Overhearer, ReferencedReply, Refusal, Refused_Data, ReplyTo, Role, Subject, Text,
+    Overhearer, ReferencedReply, Refusal, Refused_Data, ReplyTo, Role, SendReceipt, Subject, Text,
     ThreadCommunication, ThreadRoom, ThreadRoot, Unloaded_Data, UserId,
 };
 
@@ -78,6 +78,24 @@ fn inbox_reply_and_readback_name_the_faculty_and_the_handle() {
         "InboxReplyPosted.mposted",
         &Output::InboxReplyPosted(MessageReference("mposted".into())),
     );
+}
+
+#[test]
+fn send_verification_round_trips_exact_short_references() {
+    let faculty = Faculty {
+        role: Role("Direction".into()),
+        domain: Domain("System".into()),
+    };
+    for handle in ["0", "00", "a", "0a", "ma61cd10c"] {
+        let reference = MessageReference(handle.into());
+        let input = Input::VerifySend(SendReceipt {
+            faculty: faculty.clone(),
+            message_reference: reference.clone(),
+        });
+        assert_eq!(read::<Input>(&text(&input)), input);
+        let output = Output::SendVerified(reference);
+        assert_eq!(read::<Output>(&text(&output)), output);
+    }
 }
 
 #[test]

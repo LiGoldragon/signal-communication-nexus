@@ -9,7 +9,8 @@ Signal
   Inbox.InboxRequest
   VerifyReply.MessageReference
   ReplyToInbox.ReferencedReply
-  VerifyInboxReply.InboxReplyReceipt ]
+  VerifyInboxReply.InboxReplyReceipt
+  VerifySend.SendReceipt ]
 [ Communicated.EventId
   CommunicatedInThread.EventId
   CommunicatedFile.EventId
@@ -21,7 +22,8 @@ Signal
   InboxReplyPosted.MessageReference
   InboxReplyVerified.VerifiedReply
   CommunicateRefused.Refusal
-  Unobserved.Unobserved ]
+  Unobserved.Unobserved
+  SendVerified.MessageReference ]
 [ Role.String
   Domain.String
   Faculty.{ Role Domain }                     ; the faculty his words go back to, by its name in Flow
@@ -40,6 +42,7 @@ Signal
   MessageLimit.Integer
   InboxRequest.{ Faculty MessageLimit }
   InboxReplyReceipt.{ Faculty MessageReference }
+  SendReceipt.{ Faculty MessageReference }    ; a standalone send recorded for this faculty
   InReplyToReference.String                  ; a short reference to the message answered by a receipt
   VerifiedReply.{ MessageReference InReplyToReference }
   AnswerStatus.[ Unanswered
@@ -73,4 +76,7 @@ Signal
             InvalidMessageLimit
             UnknownReplyReceipt
             ReplyNotRead
-            ReplyMismatch ] ]
+            ReplyMismatch
+            UnknownSendReceipt
+            SendNotRead
+            SendMismatch ] ]
