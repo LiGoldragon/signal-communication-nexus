@@ -10,7 +10,10 @@ Signal
   VerifyReply.MessageReference
   ReplyToInbox.ReferencedReply
   VerifyInboxReply.InboxReplyReceipt
-  VerifySend.SendReceipt ]
+  VerifySend.SendReceipt
+  StartThread.ThreadStart
+  PostInThread.ThreadPost
+  VerifyThreadPost.SendReceipt ]
 [ Communicated.EventId
   CommunicatedInThread.EventId
   CommunicatedFile.EventId
@@ -22,6 +25,9 @@ Signal
   InboxReplyPosted.MessageReference
   InboxReplyVerified.VerifiedReply
   SendVerified.MessageReference
+  ThreadStarted.MessageReference
+  ThreadPosted.MessageReference
+  ThreadPostVerified.VerifiedReply
   CommunicateRefused.Refusal
   Unobserved.Unobserved ]
 [ Role.String
@@ -42,7 +48,9 @@ Signal
   MessageLimit.Integer
   InboxRequest.{ Faculty MessageLimit }
   InboxReplyReceipt.{ Faculty MessageReference }
-  SendReceipt.{ Faculty MessageReference }    ; a standalone send recorded for this faculty
+  SendReceipt.{ Faculty MessageReference }    ; a send recorded for this faculty
+  ThreadStart.{ Faculty Subject }             ; the brief description alone, kept as the thread's subject
+  ThreadPost.{ Faculty MessageReference Text } ; the faculty's own named root and the content to put under it
   InReplyToReference.String                  ; a short reference to the message answered by a receipt
   VerifiedReply.{ MessageReference InReplyToReference }
   AnswerStatus.[ Unanswered
@@ -79,4 +87,6 @@ Signal
             ReplyMismatch
             UnknownSendReceipt
             SendNotRead
-            SendMismatch ] ]
+            SendMismatch
+            EmptyThreadDescription
+            UnknownThread ] ]

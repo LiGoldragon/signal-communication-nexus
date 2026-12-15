@@ -170,6 +170,27 @@ pub struct SendReceipt {
     pub message_reference: MessageReference,
 }
 #[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
+pub struct ThreadStart {
+    pub faculty: Faculty,
+    pub subject: Subject,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
+pub struct ThreadPost {
+    pub faculty: Faculty,
+    pub message_reference: MessageReference,
+    pub text: Text,
+}
+#[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(
     feature = "datom",
@@ -313,6 +334,8 @@ pub enum Refusal {
     UnknownSendReceipt,
     SendNotRead,
     SendMismatch,
+    EmptyThreadDescription,
+    UnknownThread,
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
@@ -332,6 +355,9 @@ pub enum Input {
     ReplyToInbox(ReferencedReply),
     VerifyInboxReply(InboxReplyReceipt),
     VerifySend(SendReceipt),
+    StartThread(ThreadStart),
+    PostInThread(ThreadPost),
+    VerifyThreadPost(SendReceipt),
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
@@ -351,6 +377,9 @@ pub enum Output {
     InboxReplyPosted(MessageReference),
     InboxReplyVerified(VerifiedReply),
     SendVerified(MessageReference),
+    ThreadStarted(MessageReference),
+    ThreadPosted(MessageReference),
+    ThreadPostVerified(VerifiedReply),
     CommunicateRefused(Refusal),
     Unobserved(nexus::Unobserved),
 }
@@ -401,6 +430,18 @@ pub trait Answering {
         &self,
         send_receipt: &SendReceipt,
     ) -> core::result::Result<MessageReference, Output>;
+    fn start_thread(
+        &self,
+        thread_start: &ThreadStart,
+    ) -> core::result::Result<MessageReference, Output>;
+    fn post_in_thread(
+        &self,
+        thread_post: &ThreadPost,
+    ) -> core::result::Result<MessageReference, Output>;
+    fn verify_thread_post(
+        &self,
+        send_receipt: &SendReceipt,
+    ) -> core::result::Result<VerifiedReply, Output>;
 }
 #[rustfmt::skip]
 pub trait Answerable {
@@ -462,6 +503,21 @@ impl Answerable for Input {
                 nexus
                     .verify_send(carried)
                     .map_or_else(|refusal| refusal, Output::SendVerified)
+            }
+            Input::StartThread(carried) => {
+                nexus
+                    .start_thread(carried)
+                    .map_or_else(|refusal| refusal, Output::ThreadStarted)
+            }
+            Input::PostInThread(carried) => {
+                nexus
+                    .post_in_thread(carried)
+                    .map_or_else(|refusal| refusal, Output::ThreadPosted)
+            }
+            Input::VerifyThreadPost(carried) => {
+                nexus
+                    .verify_thread_post(carried)
+                    .map_or_else(|refusal| refusal, Output::ThreadPostVerified)
             }
         }
     }
