@@ -1,5 +1,13 @@
 # Upgrades
 
+## 0.7.0 — Communication vocabulary on the new Ethos
+
+Regenerated with Ethos Zero 54.0.0 and Signal 20.0.0.
+`Overhearer.UserId` replaces `Account`, and Nexus calls the unobserved
+variant `Rejection`. Role and Domain remain text. Match both peers
+before using the changed greeting. Datom Codec 0.43.0 refuses guillemets
+around values that can stand bare, including Matrix identifiers.
+
 ## 0.6.7 — inbox and reply verification (sa40)
 
 Adds `Inbox.{ Faculty MessageLimit }` and `VerifyReply.<short receipt>`. A

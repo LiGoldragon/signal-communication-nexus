@@ -117,7 +117,7 @@ fn communicate_round_trips_through_text() {
 #[test]
 fn communicated_round_trips_through_text() {
     assert_canonical(
-        "Communicated.«$Yb8cR:example.org»",
+        "Communicated.$Yb8cR:example.org",
         "Communicated.$Yb8cR:example.org",
         &Output::Communicated(EventId("$Yb8cR:example.org".into())),
     );
@@ -126,7 +126,7 @@ fn communicated_round_trips_through_text() {
 #[test]
 fn communicate_in_thread_round_trips_through_text() {
     assert_canonical(
-        "CommunicateInThread.{ { «!room:example.org» «$root:example.org» «$reply:example.org» } { { Code Communication } «The reset rule» «One more detail.» } }",
+        "CommunicateInThread.{ { !room:example.org $root:example.org $reply:example.org } { { Code Communication } «The reset rule» «One more detail.» } }",
         "CommunicateInThread.{\n  { !room:example.org $root:example.org $reply:example.org }\n  { { Code Communication }\n    «The reset rule»\n    «One more detail.» } }",
         &Input::CommunicateInThread(ThreadCommunication {
             matrix_thread: MatrixThread {
@@ -149,7 +149,7 @@ fn communicate_in_thread_round_trips_through_text() {
 #[test]
 fn communicated_in_thread_round_trips_through_text() {
     assert_canonical(
-        "CommunicatedInThread.«$continued:example.org»",
+        "CommunicatedInThread.$continued:example.org",
         "CommunicatedInThread.$continued:example.org",
         &Output::CommunicatedInThread(EventId("$continued:example.org".into())),
     );
@@ -158,7 +158,7 @@ fn communicated_in_thread_round_trips_through_text() {
 #[test]
 fn communicate_file_round_trips_through_text() {
     assert_canonical(
-        "CommunicateFile.{ { { Code Communication } «The mautrix fit» «What Hermes uses, and how mautrix-go would fit.» } «/home/li/notes/mautrix-fit.md» }",
+        "CommunicateFile.{ { { Code Communication } «The mautrix fit» «What Hermes uses, and how mautrix-go would fit.» } /home/li/notes/mautrix-fit.md }",
         "CommunicateFile.{\n  { { Code Communication }\n    «The mautrix fit»\n    «What Hermes uses, and how mautrix-go would fit.» }\n  /home/li/notes/mautrix-fit.md }",
         &Input::CommunicateFile(FileCommunication {
             communication: Communication {
@@ -177,7 +177,7 @@ fn communicate_file_round_trips_through_text() {
 #[test]
 fn communicated_file_round_trips_through_text() {
     assert_canonical(
-        "CommunicatedFile.«$root:example.org»",
+        "CommunicatedFile.$root:example.org",
         "CommunicatedFile.$root:example.org",
         &Output::CommunicatedFile(EventId("$root:example.org".into())),
     );
@@ -186,7 +186,7 @@ fn communicated_file_round_trips_through_text() {
 #[test]
 fn unloaded_refusal_round_trips_through_text() {
     assert_canonical(
-        "CommunicateRefused.Unloaded.{ «/home/li/notes/chart.png» «not a PNG» }",
+        "CommunicateRefused.Unloaded.{ /home/li/notes/chart.png «not a PNG» }",
         "CommunicateRefused.Unloaded.{ /home/li/notes/chart.png «not a PNG» }",
         &Output::CommunicateRefused(Refusal::Unloaded(Unloaded_Data {
             file_path: FilePath("/home/li/notes/chart.png".into()),
@@ -214,12 +214,12 @@ fn an_unanswered_communication_round_trips_as_unobserved() {
 #[test]
 fn a_transport_rejection_round_trips_as_unobserved() {
     for (text, rejection) in [
-        ("Unobserved.Rejected.Unadmitted", Rejection::Unadmitted),
-        ("Unobserved.Rejected.Undecodable", Rejection::Undecodable),
+        ("Unobserved.Rejection.Unadmitted", Rejection::Unadmitted),
+        ("Unobserved.Rejection.Undecodable", Rejection::Undecodable),
     ] {
         assert_round_trip(
             text,
-            &Output::Unobserved(NexusUnobserved::Rejected(rejection)),
+            &Output::Unobserved(NexusUnobserved::Rejection(rejection)),
         );
     }
 }
@@ -275,10 +275,10 @@ fn undrawn_refusal_round_trips_through_text() {
 #[test]
 fn overheard_refusal_round_trips_through_text() {
     assert_canonical(
-        "CommunicateRefused.Overheard.[ Account.«@outsider:example.org» Anyone ]",
-        "CommunicateRefused.Overheard.[\n  Account.@outsider:example.org\n  Anyone ]",
+        "CommunicateRefused.Overheard.[ UserId.@outsider:example.org Anyone ]",
+        "CommunicateRefused.Overheard.[\n  UserId.@outsider:example.org\n  Anyone ]",
         &Output::CommunicateRefused(Refusal::Overheard(vec![
-            Overhearer::Account(UserId("@outsider:example.org".into())),
+            Overhearer::UserId(UserId("@outsider:example.org".into())),
             Overhearer::Anyone,
         ])),
     );

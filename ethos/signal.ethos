@@ -29,7 +29,7 @@ Signal
   ThreadPosted.MessageReference
   ThreadPostVerified.VerifiedReply
   CommunicateRefused.Refusal
-  Unobserved.Unobserved ]
+  Unobserved ]
 [ Role.String
   Domain.String
   Faculty.{ Role Domain }                     ; the faculty his words go back to, by its name in Flow
@@ -59,7 +59,7 @@ Signal
   InboxMessage.{ MessageReference Subject Text AnswerStatus }
   EventId.String                              ; the homeserver's name for a post
   UserId.String                               ; a Matrix account, as @name:server
-  Overhearer.[ Account.UserId                 ; an account joined or invited besides the machine and the living
+  Overhearer.[ UserId                 ; an account joined or invited besides the machine and the living
                Anyone ]                       ; the room lets anyone join it or read its history
   Diagnostic.String
   HttpStatus.Integer
