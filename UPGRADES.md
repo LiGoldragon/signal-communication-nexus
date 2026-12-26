@@ -1,5 +1,9 @@
 # Upgrades
 
+## 0.10.1 — on the translator as it was mended
+
+No type changes: the revision of `translator-contract` moves to 1bfe083.
+
 ## 0.10.0 — on the chosen translator alone
 
 No type changes. The feature `translating` is gone, with the shared adapter it was for: a translator carries this contract by its types alone. The ends of a call are imported from `translator-contract` by that name.
