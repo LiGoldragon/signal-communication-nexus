@@ -22,7 +22,7 @@
       '';
     };
     memberChecks = { check, ... }: {
-      signal-communication-nexus = check "signal-communication-nexus" [ "default" "datom" "translating" ];
+      signal-communication-nexus = check "signal-communication-nexus" [ "default" "datom" ];
     };
   };
 }

@@ -1,5 +1,9 @@
 # Upgrades
 
+## 0.10.0 — on the chosen translator alone
+
+No type changes. The feature `translating` is gone, with the shared adapter it was for: a translator carries this contract by its types alone. The ends of a call are imported from `translator-contract` by that name.
+
 ## 0.9.0 — how each call ended, by name
 
 - `Failure` is gone. A refusal carries what its own call came to: `Unsigned.SigningFailure`, `Unopened.MatrixFailure`, `Unsurveyed.MatrixFailure`, `Undrawn.DrawingFailure`, `PostFailure.[ Unposted.MatrixFailure PerhapsPosted.MatrixFailure … ]`. `Unread` and `Unrendered`, whose words were the only reason, are `SecretReading.{ SecretField SecretFailure }` and `CallFailure`.

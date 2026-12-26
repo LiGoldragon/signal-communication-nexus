@@ -481,8 +481,8 @@ impl datom_codec::Keying for ErrorCode {
     derive(datom_codec::Datomizable, datom_codec::Compositional)
 )]
 pub struct FailedTool_Data {
-    pub exit_code: calls::ExitCode,
-    pub standard_error: calls::StandardError,
+    pub exit_code: translator_contract::ExitCode,
+    pub standard_error: translator_contract::StandardError,
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
@@ -492,9 +492,9 @@ pub struct FailedTool_Data {
 )]
 pub enum CallFailure {
     Untuned,
-    Unstarted(calls::Unstarted),
-    Stopped(calls::Stopped),
-    ProcessSignal(calls::ProcessSignal),
+    Unstarted(translator_contract::Unstarted),
+    Stopped(translator_contract::Stopped),
+    ProcessSignal(translator_contract::ProcessSignal),
     FailedTool(FailedTool_Data),
 }
 #[rustfmt::skip]
@@ -538,10 +538,10 @@ pub enum SecretField {
 )]
 pub enum SecretFailure {
     Untuned,
-    Unstarted(calls::Unstarted),
-    Stopped(calls::Stopped),
-    ProcessSignal(calls::ProcessSignal),
-    ExitCode(calls::ExitCode),
+    Unstarted(translator_contract::Unstarted),
+    Stopped(translator_contract::Stopped),
+    ProcessSignal(translator_contract::ProcessSignal),
+    ExitCode(translator_contract::ExitCode),
     Empty,
 }
 #[rustfmt::skip]
@@ -802,8 +802,8 @@ impl Answerable for Input {
 }
 #[rustfmt::skip]
 pub const DIGEST: ::signal::ContractDigest = ::signal::Handshake::composed(
-    ::signal::ContractDigest(8686297254919357958i64),
-    &[::nexus::DIGEST, ::calls::DIGEST],
+    ::signal::ContractDigest(-7301573118813625806i64),
+    &[::nexus::DIGEST, ::translator_contract::DIGEST],
 );
 #[rustfmt::skip]
 impl ::signal::Contracted for Input {

@@ -1,6 +1,6 @@
 Signal
 [ :nexus:[ Unobserved ]
-  :calls:[ ExitCode StandardError Unstarted Stopped ProcessSignal ] ]
+  :translator_contract:[ ExitCode StandardError Unstarted Stopped ProcessSignal ] ]
 [ CommunicateReferenced.Communication
   Reply.ReferencedReply
   CommunicateFileReferenced.FileCommunication

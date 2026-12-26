@@ -70,9 +70,9 @@ not be read of the credential's entry, and never what the reader said.
 
 `Unobserved`, imported from `nexus` as `:nexus:[ Unobserved ]`, answers a call
 whose outcome the Nexus did not observe (`Unsubmitted`, `Rejection` or
-`Unanswered`) before anything was posted, or the call itself where the
-translator had no answer of the Nexus; that one, `Unanswered`, does not say
-whether the post was made.
+`Unanswered`) before anything was posted. A translator that had no answer of the
+Nexus writes how it went instead: `Unsubmitted`, nothing was done, or
+`Unanswered`, it is not known whether the post was made.
 
 ```datom
 CommunicatedReferenced.Yb8c

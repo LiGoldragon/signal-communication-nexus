@@ -1,7 +1,6 @@
 //! The ordinary contract written as Datom text and read back, through its public API.
 #![cfg(feature = "datom")]
 
-use calls::{ExitCode, StandardError};
 use datom_codec::{Actualizing, Budget, Composing, Datomizable, Potential};
 use nexus::{Rejection, Unobserved as NexusUnobserved};
 use protos::{Protosizable, ReaderBudget, Textualizable};
@@ -13,6 +12,7 @@ use signal_communication_nexus::{
     SecretFailure, SecretField, SecretReading_Data, SendReceipt, SigningFailure, Subject, Text,
     Unfinished_Data, Unkept_Data, Unloaded_Data, UserId,
 };
+use translator_contract::{ExitCode, StandardError};
 
 fn text<T: Datomizable>(value: &T) -> String {
     value.datomize(Vec::new()).protosize().textualize()
