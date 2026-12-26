@@ -1,15 +1,17 @@
 //! The ordinary contract written as Datom text and read back, through its public API.
 #![cfg(feature = "datom")]
 
+use calls::{ExitCode, StandardError};
 use datom_codec::{Actualizing, Budget, Composing, Datomizable, Potential};
 use nexus::{Rejection, Unobserved as NexusUnobserved};
 use protos::{Protosizable, ReaderBudget, Textualizable};
 use signal_communication_nexus::{
-    AnswerStatus, Attachment, AttachmentKind, Communication, Diagnostic, Domain, ErrorCode,
-    EventId, Faculty, Failure, FileCommunication, FileName, FilePath, HttpStatus, InboxMessage,
-    InboxReplyReceipt, Input, MessageReference, Output, Overhearer, PostFailure, ReferencedReply,
-    Refusal, Refused_Data, Role, SavedFile, SendReceipt, Subject, Text, Unfinished_Data,
-    Unkept_Data, Unloaded_Data, UserId,
+    AnswerStatus, Attachment, AttachmentKind, CallFailure, Communication, Diagnostic, Domain,
+    DrawingFailure, ErrorCode, EventId, Faculty, FailedTool_Data, FileCommunication, FileName,
+    FilePath, HttpStatus, InboxMessage, InboxReplyReceipt, Input, MatrixFailure, MessageReference,
+    Output, Overhearer, PostFailure, ReferencedReply, Refusal, Refused_Data, Role, SavedFile,
+    SecretFailure, SecretField, SecretReading_Data, SendReceipt, SigningFailure, Subject, Text,
+    Unfinished_Data, Unkept_Data, Unloaded_Data, UserId,
 };
 
 fn text<T: Datomizable>(value: &T) -> String {
@@ -190,7 +192,7 @@ fn unchosen_faculty_round_trips_through_text() {
 #[test]
 fn an_unfinished_post_says_what_is_up_and_what_the_next_one_came_to() {
     let refused = || {
-        Failure::Refused(Refused_Data {
+        MatrixFailure::Refused(Refused_Data {
             http_status: HttpStatus(429),
             error_code: ErrorCode("M_LIMIT_EXCEEDED".into()),
         })
@@ -210,7 +212,9 @@ fn an_unfinished_post_says_what_is_up_and_what_the_next_one_came_to() {
         (
             "CommunicateRefused.Unfinished.{ None PerhapsPosted.Unreached.«no answer in time» }",
             None,
-            PostFailure::PerhapsPosted(Failure::Unreached(Diagnostic("no answer in time".into()))),
+            PostFailure::PerhapsPosted(MatrixFailure::Unreached(Diagnostic(
+                "no answer in time".into(),
+            ))),
         ),
         (
             "CommunicateRefused.Unfinished.{ None Unkept.{ $root «disk full» } }",
@@ -289,11 +293,37 @@ fn diagnostic_refusal_round_trips_through_text() {
 #[test]
 fn undrawn_refusal_round_trips_through_text() {
     assert_round_trip(
-        "CommunicateRefused.Undrawn.Unrendered.«the chart did not parse»",
-        &Output::CommunicateRefused(Refusal::Undrawn(Failure::Unrendered(Diagnostic(
-            "the chart did not parse".into(),
-        )))),
+        "CommunicateRefused.Undrawn.CallFailure.FailedTool.{ 1 «the chart did not parse» }",
+        &Output::CommunicateRefused(Refusal::Undrawn(DrawingFailure::CallFailure(
+            CallFailure::FailedTool(FailedTool_Data {
+                exit_code: ExitCode(1),
+                standard_error: StandardError("the chart did not parse".into()),
+            }),
+        ))),
     );
+}
+
+#[test]
+fn an_unsigned_refusal_names_the_field_and_never_what_the_reader_said() {
+    for (text, secret_failure) in [
+        (
+            "CommunicateRefused.Unsigned.SecretReading.{ Secret Untuned }",
+            SecretFailure::Untuned,
+        ),
+        (
+            "CommunicateRefused.Unsigned.SecretReading.{ Secret ExitCode.2 }",
+            SecretFailure::ExitCode(ExitCode(2)),
+        ),
+    ] {
+        let expected = Output::CommunicateRefused(Refusal::Unsigned(
+            SigningFailure::SecretReading(SecretReading_Data {
+                secret_field: SecretField::Secret,
+                secret_failure,
+            }),
+        ));
+        assert_eq!(read::<Output>(text), expected);
+        assert_eq!(read::<Output>(&self::text(&expected)), expected);
+    }
 }
 
 #[test]
@@ -312,7 +342,7 @@ fn overheard_refusal_round_trips_through_text() {
 fn unsurveyed_refusal_round_trips_through_text() {
     assert_round_trip(
         "CommunicateRefused.Unsurveyed.Refused.{ 403 M_FORBIDDEN }",
-        &Output::CommunicateRefused(Refusal::Unsurveyed(Failure::Refused(Refused_Data {
+        &Output::CommunicateRefused(Refusal::Unsurveyed(MatrixFailure::Refused(Refused_Data {
             http_status: HttpStatus(403),
             error_code: ErrorCode("M_FORBIDDEN".into()),
         }))),

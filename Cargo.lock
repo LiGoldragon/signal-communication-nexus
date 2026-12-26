@@ -347,7 +347,7 @@ dependencies = [
 
 [[package]]
 name = "signal-communication-nexus"
-version = "0.8.0"
+version = "0.9.0"
 dependencies = [
  "datom-codec",
  "nexus",
@@ -355,7 +355,8 @@ dependencies = [
  "rkyv",
  "signal",
  "translator",
- "translator-contract",
+ "translator-contract 0.1.0",
+ "translator-contract 0.9.0",
 ]
 
 [[package]]
@@ -434,6 +435,17 @@ source = "git+https://github.com/LiGoldragon/translator?rev=a14353a7a592263e852d
 dependencies = [
  "rkyv",
  "rustix",
+ "signal",
+]
+
+[[package]]
+name = "translator-contract"
+version = "0.1.0"
+source = "git+https://github.com/LiGoldragon/translator?rev=9bfaef9aa0220d5b70388ea8e6eb90ef82b6a163#9bfaef9aa0220d5b70388ea8e6eb90ef82b6a163"
+dependencies = [
+ "datom-codec",
+ "nexus",
+ "rkyv",
  "signal",
 ]
 

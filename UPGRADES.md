@@ -1,5 +1,11 @@
 # Upgrades
 
+## 0.9.0 — how each call ended, by name
+
+- `Failure` is gone. A refusal carries what its own call came to: `Unsigned.SigningFailure`, `Unopened.MatrixFailure`, `Unsurveyed.MatrixFailure`, `Undrawn.DrawingFailure`, `PostFailure.[ Unposted.MatrixFailure PerhapsPosted.MatrixFailure … ]`. `Unread` and `Unrendered`, whose words were the only reason, are `SecretReading.{ SecretField SecretFailure }` and `CallFailure`.
+- `CallFailure.[ Untuned Unstarted Stopped ProcessSignal FailedTool.{ ExitCode StandardError } ]` takes its ends from the translator's contract (night/translator-chosen).
+- `SavedFile.Unavailable.Diagnostic` is `Unsavable.Diagnostic`, `Unfetched.MatrixFailure` or `Unobserved`.
+
 ## 0.8.0 — the answer says what happened
 
 - `Refusal.Unposted` is gone. `Refusal.Unfinished.{ Option<MessageReference> PostFailure }` says which part of a post is up and what the next message came to; its `Unposted` alone is the homeserver's own refusal.

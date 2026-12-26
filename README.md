@@ -56,10 +56,17 @@ could read the room besides the machine and the living,
 `Unfinished.{ Option<MessageReference> PostFailure }` is a post that did not go
 up whole. The reference is its first message where that is up; the failure is
 what the message after the last one up came to, and the rest was not tried.
-`PostFailure.[ Unposted.Failure PerhapsPosted.Failure Unkept.{ EventId Diagnostic } Unobserved ]`:
+`PostFailure.[ Unposted.MatrixFailure PerhapsPosted.MatrixFailure Unkept.{ EventId Diagnostic } Unobserved ]`:
 `Unposted` says that the message is not in the room, and so does
 `Unobserved.Unsubmitted`. `PerhapsPosted` and `Unobserved.Unanswered` do not say
 whether it is; `Unkept` is in the room, and the Nexus has no reference for it.
+
+Each program the translator calls ends by name. `CallFailure` is one that gave
+no answer: `Untuned` where the translator is tuned to none, `Unstarted`,
+`Stopped` and `ProcessSignal` as the translator names them, and
+`FailedTool.{ ExitCode StandardError }` for any exit code besides 0, with all it
+said. `Unsigned.SecretReading.{ SecretField SecretFailure }` names what could
+not be read of the credential's entry, and never what the reader said.
 
 `Unobserved`, imported from `nexus` as `:nexus:[ Unobserved ]`, answers a call
 whose outcome the Nexus did not observe (`Unsubmitted`, `Rejection` or
@@ -74,6 +81,8 @@ CommunicateRefused.Unchosen.{ Direction System }
 CommunicateRefused.Unfinished.{ None Unposted.Refused.{ 429 M_LIMIT_EXCEEDED } }
 CommunicateRefused.Unfinished.{ Some.Ab-_ PerhapsPosted.Unreached.«no answer in time» }
 CommunicateRefused.Overheard.[ UserId.@outsider:example.org ]
+CommunicateRefused.Unsigned.SecretReading.{ Secret ExitCode.2 }
+CommunicateRefused.Undrawn.CallFailure.FailedTool.{ 1 «the chart did not parse» }
 CommunicateRefused.ThreadRoomChanged
 CommunicateRefused.Unloaded.{ /home/li/notes/chart.png «not a PNG» }
 Unobserved.Unanswered

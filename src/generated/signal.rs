@@ -357,7 +357,9 @@ impl datom_codec::Keying for FileName {
 pub enum SavedFile {
     Unsaved,
     FilePath(FilePath),
-    Unavailable(Diagnostic),
+    Unsavable(Diagnostic),
+    Unfetched(MatrixFailure),
+    Unobserved(nexus::Unobserved),
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
@@ -478,6 +480,29 @@ impl datom_codec::Keying for ErrorCode {
     feature = "datom",
     derive(datom_codec::Datomizable, datom_codec::Compositional)
 )]
+pub struct FailedTool_Data {
+    pub exit_code: calls::ExitCode,
+    pub standard_error: calls::StandardError,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
+pub enum CallFailure {
+    Untuned,
+    Unstarted(calls::Unstarted),
+    Stopped(calls::Stopped),
+    ProcessSignal(calls::ProcessSignal),
+    FailedTool(FailedTool_Data),
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
 pub struct Refused_Data {
     pub http_status: HttpStatus,
     pub error_code: ErrorCode,
@@ -488,12 +513,67 @@ pub struct Refused_Data {
     feature = "datom",
     derive(datom_codec::Datomizable, datom_codec::Compositional)
 )]
-pub enum Failure {
-    Unread(Diagnostic),
+pub enum MatrixFailure {
+    CallFailure(CallFailure),
     Unreached(Diagnostic),
     Refused(Refused_Data),
     Unintelligible(Diagnostic),
-    Unrendered(Diagnostic),
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
+pub enum SecretField {
+    Secret,
+    Login,
+    Homeserver,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
+pub enum SecretFailure {
+    Untuned,
+    Unstarted(calls::Unstarted),
+    Stopped(calls::Stopped),
+    ProcessSignal(calls::ProcessSignal),
+    ExitCode(calls::ExitCode),
+    Empty,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
+pub struct SecretReading_Data {
+    pub secret_field: SecretField,
+    pub secret_failure: SecretFailure,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
+pub enum SigningFailure {
+    SecretReading(SecretReading_Data),
+    MatrixFailure(MatrixFailure),
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
+pub enum DrawingFailure {
+    CallFailure(CallFailure),
+    Pictureless(Diagnostic),
+    MatrixFailure(MatrixFailure),
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
@@ -512,8 +592,8 @@ pub struct Unkept_Data {
     derive(datom_codec::Datomizable, datom_codec::Compositional)
 )]
 pub enum PostFailure {
-    Unposted(Failure),
-    PerhapsPosted(Failure),
+    Unposted(MatrixFailure),
+    PerhapsPosted(MatrixFailure),
     Unkept(Unkept_Data),
     Unobserved(nexus::Unobserved),
 }
@@ -547,12 +627,12 @@ pub enum Refusal {
     Unconfigured,
     Held,
     Unchosen(Faculty),
-    Unsigned(Failure),
-    Unopened(Failure),
-    Unsurveyed(Failure),
+    Unsigned(SigningFailure),
+    Unopened(MatrixFailure),
+    Unsurveyed(MatrixFailure),
     Overheard(alloc::vec::Vec<Overhearer>),
     LivingAbsent,
-    Undrawn(Failure),
+    Undrawn(DrawingFailure),
     Unfinished(Unfinished_Data),
     Unrecorded(Diagnostic),
     ThreadRoomChanged,
@@ -722,8 +802,8 @@ impl Answerable for Input {
 }
 #[rustfmt::skip]
 pub const DIGEST: ::signal::ContractDigest = ::signal::Handshake::composed(
-    ::signal::ContractDigest(-5113926924913949558i64),
-    &[::nexus::DIGEST],
+    ::signal::ContractDigest(8686297254919357958i64),
+    &[::nexus::DIGEST, ::calls::DIGEST],
 );
 #[rustfmt::skip]
 impl ::signal::Contracted for Input {
