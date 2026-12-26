@@ -166,16 +166,6 @@ pub struct MatrixThread {
     pub reply_to: ReplyTo,
 }
 #[rustfmt::skip]
-#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
-#[cfg_attr(
-    feature = "datom",
-    derive(datom_codec::Datomizable, datom_codec::Compositional)
-)]
-pub struct ThreadCommunication {
-    pub matrix_thread: MatrixThread,
-    pub communication: Communication,
-}
-#[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(
     feature = "datom",
@@ -334,10 +324,63 @@ pub enum AnswerStatus {
     feature = "datom",
     derive(datom_codec::Datomizable, datom_codec::Compositional)
 )]
+pub enum AttachmentKind {
+    Picture,
+    Audio,
+    Video,
+    File,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
+#[rkyv(derive(PartialEq, Eq, PartialOrd, Ord))]
+pub struct FileName(pub alloc::string::String);
+#[cfg(feature = "datom")]
+#[rustfmt::skip]
+impl datom_codec::Keying for FileName {
+    fn as_word(&self) -> &str {
+        datom_codec::Keying::as_word(&self.0)
+    }
+    fn from_word(word: &str) -> Self {
+        Self(datom_codec::Keying::from_word(word))
+    }
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
+pub enum SavedFile {
+    Unsaved,
+    FilePath(FilePath),
+    Unavailable(Diagnostic),
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
+pub struct Attachment {
+    pub attachment_kind: AttachmentKind,
+    pub file_name: FileName,
+    pub saved_file: SavedFile,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
 pub struct InboxMessage {
     pub message_reference: MessageReference,
     pub subject: Subject,
     pub text: Text,
+    pub attachment_option: core::option::Option<Attachment>,
     pub answer_status: AnswerStatus,
 }
 #[rustfmt::skip]
@@ -458,6 +501,38 @@ pub enum Failure {
     feature = "datom",
     derive(datom_codec::Datomizable, datom_codec::Compositional)
 )]
+pub struct Unkept_Data {
+    pub event_id: EventId,
+    pub diagnostic: Diagnostic,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
+pub enum PostFailure {
+    Unposted(Failure),
+    PerhapsPosted(Failure),
+    Unkept(Unkept_Data),
+    Unobserved(nexus::Unobserved),
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
+pub struct Unfinished_Data {
+    pub message_reference_option: core::option::Option<MessageReference>,
+    pub post_failure: PostFailure,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
 pub struct Unloaded_Data {
     pub file_path: FilePath,
     pub diagnostic: Diagnostic,
@@ -470,13 +545,15 @@ pub struct Unloaded_Data {
 )]
 pub enum Refusal {
     Unconfigured,
+    Held,
     Unchosen(Faculty),
     Unsigned(Failure),
     Unopened(Failure),
     Unsurveyed(Failure),
     Overheard(alloc::vec::Vec<Overhearer>),
+    LivingAbsent,
     Undrawn(Failure),
-    Unposted(Failure),
+    Unfinished(Unfinished_Data),
     Unrecorded(Diagnostic),
     ThreadRoomChanged,
     Unloaded(Unloaded_Data),
@@ -488,7 +565,7 @@ pub enum Refusal {
     UnknownSendReceipt,
     SendNotRead,
     SendMismatch,
-    EmptyThreadDescription,
+    Empty,
     UnknownThread,
 }
 #[rustfmt::skip]
@@ -498,9 +575,6 @@ pub enum Refusal {
     derive(datom_codec::Datomizable, datom_codec::Compositional)
 )]
 pub enum Input {
-    Communicate(Communication),
-    CommunicateInThread(ThreadCommunication),
-    CommunicateFile(FileCommunication),
     CommunicateReferenced(Communication),
     Reply(ReferencedReply),
     CommunicateFileReferenced(FileCommunication),
@@ -520,9 +594,6 @@ pub enum Input {
     derive(datom_codec::Datomizable, datom_codec::Compositional)
 )]
 pub enum Output {
-    Communicated(EventId),
-    CommunicatedInThread(EventId),
-    CommunicatedFile(EventId),
     CommunicatedReferenced(MessageReference),
     Replied(MessageReference),
     CommunicatedFileReferenced(MessageReference),
@@ -540,18 +611,6 @@ pub enum Output {
 #[rustfmt::skip]
 #[allow(clippy::result_large_err, clippy::ptr_arg, clippy::borrowed_box)]
 pub trait Answering {
-    fn communicate(
-        &self,
-        communication: &Communication,
-    ) -> core::result::Result<EventId, Output>;
-    fn communicate_in_thread(
-        &self,
-        thread_communication: &ThreadCommunication,
-    ) -> core::result::Result<EventId, Output>;
-    fn communicate_file(
-        &self,
-        file_communication: &FileCommunication,
-    ) -> core::result::Result<EventId, Output>;
     fn communicate_referenced(
         &self,
         communication: &Communication,
@@ -607,21 +666,6 @@ impl Answerable for Input {
     type Answer = Output;
     fn answer<Nexus: Answering>(&self, nexus: &Nexus) -> Output {
         match self {
-            Input::Communicate(carried) => {
-                nexus
-                    .communicate(carried)
-                    .map_or_else(|refusal| refusal, Output::Communicated)
-            }
-            Input::CommunicateInThread(carried) => {
-                nexus
-                    .communicate_in_thread(carried)
-                    .map_or_else(|refusal| refusal, Output::CommunicatedInThread)
-            }
-            Input::CommunicateFile(carried) => {
-                nexus
-                    .communicate_file(carried)
-                    .map_or_else(|refusal| refusal, Output::CommunicatedFile)
-            }
             Input::CommunicateReferenced(carried) => {
                 nexus
                     .communicate_referenced(carried)
@@ -678,7 +722,7 @@ impl Answerable for Input {
 }
 #[rustfmt::skip]
 pub const DIGEST: ::signal::ContractDigest = ::signal::Handshake::composed(
-    ::signal::ContractDigest(-5828752217687103606i64),
+    ::signal::ContractDigest(-5113926924913949558i64),
     &[::nexus::DIGEST],
 );
 #[rustfmt::skip]

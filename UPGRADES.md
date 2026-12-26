@@ -1,5 +1,13 @@
 # Upgrades
 
+## 0.8.0 — the answer says what happened
+
+- `Refusal.Unposted` is gone. `Refusal.Unfinished.{ Option<MessageReference> PostFailure }` says which part of a post is up and what the next message came to; its `Unposted` alone is the homeserver's own refusal.
+- `Refusal.Held` answers a post while the intake is held; it was `Unobserved.Rejection.Unadmitted`.
+- `Refusal.LivingAbsent` is new, and `EmptyThreadDescription` is `Empty`, for any post with nothing in it.
+- `InboxMessage` has an `Option<Attachment>` after its text: the kind of what he sent, its name and where it is saved. The text is his own words alone.
+- `Communicate`, `CommunicateInThread` and `CommunicateFile` are gone with their answers: use `CommunicateReferenced`, `Reply` and `CommunicateFileReferenced`, which take and give short references.
+
 ## 0.7.0 — Communication vocabulary on the new Ethos
 
 Regenerated with Ethos Zero 54.0.0 and Signal 20.0.0.

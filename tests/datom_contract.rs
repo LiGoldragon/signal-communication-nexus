@@ -5,10 +5,11 @@ use datom_codec::{Actualizing, Budget, Composing, Datomizable, Potential};
 use nexus::{Rejection, Unobserved as NexusUnobserved};
 use protos::{Protosizable, ReaderBudget, Textualizable};
 use signal_communication_nexus::{
-    Communication, Diagnostic, Domain, ErrorCode, EventId, Faculty, Failure, FileCommunication,
-    FilePath, HttpStatus, InboxReplyReceipt, Input, MatrixThread, MessageReference, Output,
-    Overhearer, ReferencedReply, Refusal, Refused_Data, ReplyTo, Role, SendReceipt, Subject, Text,
-    ThreadCommunication, ThreadRoom, ThreadRoot, Unloaded_Data, UserId,
+    AnswerStatus, Attachment, AttachmentKind, Communication, Diagnostic, Domain, ErrorCode,
+    EventId, Faculty, Failure, FileCommunication, FileName, FilePath, HttpStatus, InboxMessage,
+    InboxReplyReceipt, Input, MessageReference, Output, Overhearer, PostFailure, ReferencedReply,
+    Refusal, Refused_Data, Role, SavedFile, SendReceipt, Subject, Text, Unfinished_Data,
+    Unkept_Data, Unloaded_Data, UserId,
 };
 
 fn text<T: Datomizable>(value: &T) -> String {
@@ -99,68 +100,11 @@ fn send_verification_round_trips_exact_short_references() {
 }
 
 #[test]
-fn communicate_round_trips_through_text() {
-    assert_canonical(
-        "Communicate.{ { Code Communication } «The reset rule» «Reset.2 is published; it holds one question for you.» }",
-        "Communicate.{\n  { Code Communication }\n  «The reset rule»\n  «Reset.2 is published; it holds one question for you.» }",
-        &Input::Communicate(Communication {
-            faculty: Faculty {
-                role: Role("Code".into()),
-                domain: Domain("Communication".into()),
-            },
-            subject: Subject("The reset rule".into()),
-            text: Text("Reset.2 is published; it holds one question for you.".into()),
-        }),
-    );
-}
-
-#[test]
-fn communicated_round_trips_through_text() {
-    assert_canonical(
-        "Communicated.$Yb8cR:example.org",
-        "Communicated.$Yb8cR:example.org",
-        &Output::Communicated(EventId("$Yb8cR:example.org".into())),
-    );
-}
-
-#[test]
-fn communicate_in_thread_round_trips_through_text() {
-    assert_canonical(
-        "CommunicateInThread.{ { !room:example.org $root:example.org $reply:example.org } { { Code Communication } «The reset rule» «One more detail.» } }",
-        "CommunicateInThread.{\n  { !room:example.org $root:example.org $reply:example.org }\n  { { Code Communication }\n    «The reset rule»\n    «One more detail.» } }",
-        &Input::CommunicateInThread(ThreadCommunication {
-            matrix_thread: MatrixThread {
-                thread_room: ThreadRoom("!room:example.org".into()),
-                thread_root: ThreadRoot("$root:example.org".into()),
-                reply_to: ReplyTo("$reply:example.org".into()),
-            },
-            communication: Communication {
-                faculty: Faculty {
-                    role: Role("Code".into()),
-                    domain: Domain("Communication".into()),
-                },
-                subject: Subject("The reset rule".into()),
-                text: Text("One more detail.".into()),
-            },
-        }),
-    );
-}
-
-#[test]
-fn communicated_in_thread_round_trips_through_text() {
-    assert_canonical(
-        "CommunicatedInThread.$continued:example.org",
-        "CommunicatedInThread.$continued:example.org",
-        &Output::CommunicatedInThread(EventId("$continued:example.org".into())),
-    );
-}
-
-#[test]
 fn communicate_file_round_trips_through_text() {
     assert_canonical(
-        "CommunicateFile.{ { { Code Communication } «The mautrix fit» «What Hermes uses, and how mautrix-go would fit.» } /home/li/notes/mautrix-fit.md }",
-        "CommunicateFile.{\n  { { Code Communication }\n    «The mautrix fit»\n    «What Hermes uses, and how mautrix-go would fit.» }\n  /home/li/notes/mautrix-fit.md }",
-        &Input::CommunicateFile(FileCommunication {
+        "CommunicateFileReferenced.{ { { Code Communication } «The mautrix fit» «What Hermes uses, and how mautrix-go would fit.» } /home/li/notes/mautrix-fit.md }",
+        "CommunicateFileReferenced.{\n  { { Code Communication }\n    «The mautrix fit»\n    «What Hermes uses, and how mautrix-go would fit.» }\n  /home/li/notes/mautrix-fit.md }",
+        &Input::CommunicateFileReferenced(FileCommunication {
             communication: Communication {
                 faculty: Faculty {
                     role: Role("Code".into()),
@@ -177,9 +121,9 @@ fn communicate_file_round_trips_through_text() {
 #[test]
 fn communicated_file_round_trips_through_text() {
     assert_canonical(
-        "CommunicatedFile.$root:example.org",
-        "CommunicatedFile.$root:example.org",
-        &Output::CommunicatedFile(EventId("$root:example.org".into())),
+        "CommunicatedFileReferenced.Ab-_",
+        "CommunicatedFileReferenced.Ab-_",
+        &Output::CommunicatedFileReferenced(MessageReference("Ab-_".into())),
     );
 }
 
@@ -244,14 +188,94 @@ fn unchosen_faculty_round_trips_through_text() {
 }
 
 #[test]
-fn unposted_refused_round_trips_through_text() {
-    assert_round_trip(
-        "CommunicateRefused.Unposted.Refused.{ 429 M_LIMIT_EXCEEDED }",
-        &Output::CommunicateRefused(Refusal::Unposted(Failure::Refused(Refused_Data {
+fn an_unfinished_post_says_what_is_up_and_what_the_next_one_came_to() {
+    let refused = || {
+        Failure::Refused(Refused_Data {
             http_status: HttpStatus(429),
             error_code: ErrorCode("M_LIMIT_EXCEEDED".into()),
-        }))),
-    );
+        })
+    };
+    let first = || Some(MessageReference("Ab-_".into()));
+    for (text, up, failure) in [
+        (
+            "CommunicateRefused.Unfinished.{ None Unposted.Refused.{ 429 M_LIMIT_EXCEEDED } }",
+            None,
+            PostFailure::Unposted(refused()),
+        ),
+        (
+            "CommunicateRefused.Unfinished.{ Some.Ab-_ Unposted.Refused.{ 429 M_LIMIT_EXCEEDED } }",
+            first(),
+            PostFailure::Unposted(refused()),
+        ),
+        (
+            "CommunicateRefused.Unfinished.{ None PerhapsPosted.Unreached.«no answer in time» }",
+            None,
+            PostFailure::PerhapsPosted(Failure::Unreached(Diagnostic("no answer in time".into()))),
+        ),
+        (
+            "CommunicateRefused.Unfinished.{ None Unkept.{ $root «disk full» } }",
+            None,
+            PostFailure::Unkept(Unkept_Data {
+                event_id: EventId("$root".into()),
+                diagnostic: Diagnostic("disk full".into()),
+            }),
+        ),
+        (
+            "CommunicateRefused.Unfinished.{ Some.Ab-_ Unobserved.Unanswered }",
+            first(),
+            PostFailure::Unobserved(NexusUnobserved::Unanswered),
+        ),
+    ] {
+        let expected = &Output::CommunicateRefused(Refusal::Unfinished(Unfinished_Data {
+            message_reference_option: up,
+            post_failure: failure,
+        }));
+        assert_eq!(read::<Output>(text), *expected);
+        assert_eq!(read::<Output>(&self::text(expected)), *expected);
+    }
+}
+
+#[test]
+fn an_inbox_message_names_what_he_sent_beside_his_words() {
+    let message = |text: &str, attachment_option| {
+        Output::InboxListed(vec![InboxMessage {
+            message_reference: MessageReference("Ab-_".into()),
+            subject: Subject("The plan".into()),
+            text: Text(text.into()),
+            attachment_option,
+            answer_status: AnswerStatus::Unanswered,
+        }])
+    };
+    let attachment = |attachment_kind, saved_file| {
+        Some(Attachment {
+            attachment_kind,
+            file_name: FileName("IMG 1.jpg".into()),
+            saved_file,
+        })
+    };
+    for (text, expected) in [
+        (
+            "InboxListed.[ { Ab-_ «The plan» «Do it.» None Unanswered } ]",
+            message("Do it.", None),
+        ),
+        (
+            "InboxListed.[ { Ab-_ «The plan» «» Some.{ Audio «IMG 1.jpg» Unsaved } Unanswered } ]",
+            message("", attachment(AttachmentKind::Audio, SavedFile::Unsaved)),
+        ),
+        (
+            "InboxListed.[ { Ab-_ «The plan» «See this.» Some.{ Picture «IMG 1.jpg» FilePath./home/li/picture.jpg } Unanswered } ]",
+            message(
+                "See this.",
+                attachment(
+                    AttachmentKind::Picture,
+                    SavedFile::FilePath(FilePath("/home/li/picture.jpg".into())),
+                ),
+            ),
+        ),
+    ] {
+        assert_eq!(read::<Output>(text), expected);
+        assert_eq!(read::<Output>(&self::text(&expected)), expected);
+    }
 }
 
 #[test]

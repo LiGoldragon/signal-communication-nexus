@@ -1,9 +1,6 @@
 Signal
 [ :nexus:[ Unobserved ] ]
-[ Communicate.Communication
-  CommunicateInThread.ThreadCommunication
-  CommunicateFile.FileCommunication
-  CommunicateReferenced.Communication
+[ CommunicateReferenced.Communication
   Reply.ReferencedReply
   CommunicateFileReferenced.FileCommunication
   Inbox.InboxRequest
@@ -14,10 +11,7 @@ Signal
   StartThread.ThreadStart
   PostInThread.ThreadPost
   VerifyThreadPost.SendReceipt ]
-[ Communicated.EventId
-  CommunicatedInThread.EventId
-  CommunicatedFile.EventId
-  CommunicatedReferenced.MessageReference
+[ CommunicatedReferenced.MessageReference
   Replied.MessageReference
   CommunicatedFileReferenced.MessageReference
   InboxListed.⟦ InboxMessage ⟧
@@ -40,7 +34,6 @@ Signal
   ThreadRoot.String                           ; the event at the root of an existing Matrix thread
   ReplyTo.String                              ; the event the new post replies to
   MatrixThread.{ ThreadRoom ThreadRoot ReplyTo }
-  ThreadCommunication.{ MatrixThread Communication }
   FilePath.String                             ; an absolute path the Nexus reads, as the same user
   FileCommunication.{ Communication FilePath } ; the file posted inside the thread whose root is the communication
   MessageReference.String                    ; an exact short reference issued by Communication, never a Matrix ID or a prefix
@@ -56,7 +49,13 @@ Signal
   AnswerStatus.[ Unanswered
                  ReplyPosted.MessageReference
                  Answered.MessageReference ]
-  InboxMessage.{ MessageReference Subject Text AnswerStatus }
+  AttachmentKind.[ Picture Audio Video File ] ; a voice message is Audio
+  FileName.String                             ; as he sent it
+  SavedFile.[ Unsaved                         ; only a picture is saved, and only once a place for it is set
+              FilePath                        ; where the Nexus saved it
+              Unavailable.Diagnostic ]        ; it should have been saved, and why it is not
+  Attachment.{ AttachmentKind FileName SavedFile }
+  InboxMessage.{ MessageReference Subject Text Option<Attachment> AnswerStatus } ; the text is his own words: empty where he sent a file alone
   EventId.String                              ; the homeserver's name for a post
   UserId.String                               ; a Matrix account, as @name:server
   Overhearer.[ UserId                 ; an account joined or invited besides the machine and the living
@@ -69,14 +68,20 @@ Signal
             Refused.{ HttpStatus ErrorCode }  ; the homeserver answered with an error
             Unintelligible.Diagnostic         ; the homeserver answered what could not be read
             Unrendered.Diagnostic ]           ; the renderer drew no picture of a chart
+  PostFailure.[ Unposted.Failure              ; the homeserver refused it: it is not up
+                PerhapsPosted.Failure         ; no answer of the homeserver's was read: it may be up
+                Unkept.{ EventId Diagnostic } ; it is up, and the Nexus could not keep it
+                Unobserved ]                  ; the translator gave no outcome: Unsubmitted is not up, Unanswered may be
   Refusal.[ Unconfigured
+            Held                              ; the intake is held: nothing is posted until it is resumed
             Unchosen.Faculty                  ; the configured choosing lets this faculty not through
             Unsigned.Failure
             Unopened.Failure
             Unsurveyed.Failure                ; who is in the room could not be read: nothing posted
             Overheard.⟦ Overhearer ⟧          ; who could read the room besides the machine and the living: nothing posted
+            LivingAbsent                      ; the living is neither in the room nor invited: nothing posted
             Undrawn.Failure                   ; a chart could not be drawn, or a picture could not be put on the homeserver
-            Unposted.Failure
+            Unfinished.{ Option<MessageReference> PostFailure } ; the first message where it is up, and what the one after the last that is up came to: the rest was not tried
             Unrecorded.Diagnostic
             ThreadRoomChanged
             Unloaded.{ FilePath Diagnostic } ; the file, or a picture it names, could not be read or is not a PNG
@@ -88,5 +93,5 @@ Signal
             UnknownSendReceipt
             SendNotRead
             SendMismatch
-            EmptyThreadDescription
+            Empty                             ; there is nothing to post
             UnknownThread ] ]
