@@ -2,7 +2,7 @@
 
 The Communication Nexus's ordinary wire contract: one thing communicated to the living, answered by the short reference of its first message or by the refusal naming the step that failed; and what he wrote back.
 
-Every type is generated from `ethos/signal.ethos` by Ethos Zero 54.0.0 into `src/generated/signal.rs`; the `generated` check regenerates it and refuses a committed file that differs. `ETHOS` is the authored source, and the generated `Greeting` on `Input` greets with the composed digest.
+Every type is generated from `logos/signal.logos` by Logos Zero 55.0.0 into `src/generated/signal.rs`; the `generated` check regenerates it and refuses a committed file that differs. `LOGOS` is the authored source, and the generated `Greeting` on `Input` greets with the composed digest.
 
 ## Inputs
 
@@ -44,7 +44,7 @@ Each post answers with the reference of its first message:
 `CommunicatedReferenced`, `Replied`, `InboxReplyPosted`,
 `CommunicatedFileReferenced`, `ThreadStarted`, `ThreadPosted`. It is that answer
 only when every message of it is up. `CommunicateRefused.Refusal` is any other
-end; `ethos/signal.ethos` says of each what it means.
+end; `logos/signal.logos` says of each what it means.
 
 Nothing at all is posted for `Unconfigured`, `Held`, `Unchosen`, `Unsigned`,
 `Unopened`, `Unsurveyed`, `Overheard`, `LivingAbsent`, `Undrawn`, `Unloaded`,
